@@ -1,26 +1,89 @@
 package com.bosstripanalyzer;
 
+import java.awt.Color;
+import java.awt.Dimension;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import net.runelite.client.ui.PluginPanel;
 
 /**
- * Swing panel that renders a finished trip; it is never shown during combat.
+ * Sidebar panel that renders the last finished kill. It shows numbers only once a
+ * kill has ended and goes blank as soon as the next fight starts, so nothing is
+ * readable during combat.
  */
 public class TripSummaryPanel extends PluginPanel
 {
-	private final TripStats stats;
+	private static final String EMPTY = "\u2014";
 
-	public TripSummaryPanel(TripStats stats)
+	private final JLabel killsValue = valueLabel();
+	private final JLabel damageValue = valueLabel();
+	private final JLabel foodValue = valueLabel();
+	private final JLabel potionsValue = valueLabel();
+
+	public TripSummaryPanel()
 	{
-		this.stats = stats;
-		// TODO: Build the panel components from the finished trip data.
-		// The panel renders the finished trip only after it has ended, per
-		// docs/compliance.md.
+		super(false);
+		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+		JLabel title = new JLabel("Boss Trip Analyzer");
+		title.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
+		add(title);
+
+		add(row("Kills this trip", killsValue));
+		add(row("Damage taken (trip)", damageValue));
+		add(row("Food eaten", foodValue));
+		add(row("Potion doses", potionsValue));
+
+		fighting();
 	}
 
-	public void refresh()
+	/**
+	 * Shows the finished kill. Must be called on the Swing event dispatch thread.
+	 */
+	public void showTrip(final TripStats stats)
 	{
-		// TODO: Re-render the finished trip summary.
-		// The panel renders the finished trip only after it has ended, per
-		// docs/compliance.md.
+		SwingUtilities.invokeLater(() ->
+		{
+			killsValue.setText(String.valueOf(stats.getKillCount()));
+			damageValue.setText(String.valueOf(stats.getDamageTakenOther()));
+			foodValue.setText(String.valueOf(stats.getFoodEaten()));
+			potionsValue.setText(String.valueOf(stats.getPotionsDrunk()));
+		});
+	}
+
+	/**
+	 * Blanks the numbers while a fight is in progress.
+	 */
+	public void fighting()
+	{
+		SwingUtilities.invokeLater(() ->
+		{
+			killsValue.setText(EMPTY);
+			damageValue.setText(EMPTY);
+			foodValue.setText(EMPTY);
+			potionsValue.setText(EMPTY);
+		});
+	}
+
+	private static JPanel row(String name, JLabel value)
+	{
+		JPanel row = new JPanel();
+		row.setLayout(new BoxLayout(row, BoxLayout.X_AXIS));
+		row.setBorder(BorderFactory.createEmptyBorder(0, 0, 4, 0));
+		row.add(new JLabel(name));
+		row.add(value);
+		return row;
+	}
+
+	private static JLabel valueLabel()
+	{
+		JLabel label = new JLabel(EMPTY);
+		label.setForeground(new Color(0xC8, 0xA0, 0x5A));
+		label.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 0));
+		label.setMinimumSize(new Dimension(40, 16));
+		return label;
 	}
 }
