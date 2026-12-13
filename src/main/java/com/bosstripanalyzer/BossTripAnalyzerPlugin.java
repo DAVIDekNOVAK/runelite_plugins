@@ -62,6 +62,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 		}
 
 		tripTracker.startIfNeeded(System.currentTimeMillis());
+		tripTracker.addDamageTaken(event.getHitsplat().getAmount());
 	}
 
 	@Subscribe
@@ -110,9 +111,16 @@ public class BossTripAnalyzerPlugin extends Plugin
 		}
 
 		KillMessageParser.parse(Text.removeTags(event.getMessage())).ifPresent(killMessage ->
+		{
+			if (killMessage.getKillCount() >= 0)
+			{
+				tripTracker.recordKill();
+			}
+
 			log.debug("Kill message: boss={} kills={} duration={} pb={}",
 				killMessage.getBossName(), killMessage.getKillCount(),
-				killMessage.getDuration(), killMessage.isPersonalBest()));
+				killMessage.getDuration(), killMessage.isPersonalBest());
+		});
 	}
 
 	@Subscribe
