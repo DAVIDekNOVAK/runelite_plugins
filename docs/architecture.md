@@ -83,7 +83,7 @@ active.
 | `damageTakenMagic` | `int` | Damage taken from magic attacks. |
 | `damageTakenOther` | `int` | Damage taken that could not be classified. |
 | `foodEaten` | `int` | Food items consumed during the trip. |
-| `prayerPotionsDrunk` | `int` | Prayer potions consumed during the trip. |
+| `potionsDrunk` | `int` | Potion doses consumed during the trip, prayer potions included. |
 | `personalRecords` | `Map<String, BossRecord>` | Per-boss best duration and lowest damage taken. |
 | `active` | `boolean` | Whether the trip is still in progress. |
 

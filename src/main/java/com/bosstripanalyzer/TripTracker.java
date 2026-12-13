@@ -69,6 +69,28 @@ public class TripTracker
 	}
 
 	/**
+	 * Counts one eaten food item.
+	 */
+	public void addFoodEaten()
+	{
+		if (current.isActive())
+		{
+			current.setFoodEaten(current.getFoodEaten() + 1);
+		}
+	}
+
+	/**
+	 * Counts one drunk potion dose.
+	 */
+	public void addPotionDrunk()
+	{
+		if (current.isActive())
+		{
+			current.setPotionsDrunk(current.getPotionsDrunk() + 1);
+		}
+	}
+
+	/**
 	 * Ends the running trip and freezes its duration. Does nothing when no trip is
 	 * active, so a logout without combat is not a trip.
 	 */

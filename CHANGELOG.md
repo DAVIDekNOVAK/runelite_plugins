@@ -18,6 +18,7 @@ and this project adheres to
   player and ends on logout or when the trip is reset from the config.
 - Damage taken is summed per kill and per trip, and a kill message increments the kill
   count.
+- Food eaten and potion doses drunk are counted from the eat and drink messages.
 - Project documentation: README, architecture, compliance, roadmap, contributing.
 - Repository tooling: continuous integration, issue and pull request templates, and
   agent skills.
