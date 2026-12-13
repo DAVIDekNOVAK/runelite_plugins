@@ -5,13 +5,16 @@ import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.api.GameState;
 import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
+import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.util.Text;
@@ -29,6 +32,11 @@ public class BossTripAnalyzerPlugin extends Plugin
 
 	@Inject
 	private BossTripAnalyzerConfig config;
+
+	@Inject
+	private ConfigManager configManager;
+
+	private final TripTracker tripTracker = new TripTracker();
 
 	@Override
 	protected void startUp() throws Exception
@@ -48,6 +56,39 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// TODO: Classify damage taken by attack type (melee, ranged, magic or other).
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
+		if (event.getActor() != client.getLocalPlayer())
+		{
+			return;
+		}
+
+		tripTracker.startIfNeeded(System.currentTimeMillis());
+	}
+
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		// Leaving the game ends the trip; the summary is built from what was recorded.
+		if (event.getGameState() == GameState.LOGIN_SCREEN)
+		{
+			tripTracker.end(System.currentTimeMillis());
+		}
+	}
+
+	@Subscribe
+	public void onConfigChanged(ConfigChanged event)
+	{
+		if (!"bosstripanalyzer".equals(event.getGroup()) || !"resetTrip".equals(event.getKey()))
+		{
+			return;
+		}
+
+		if (!"true".equals(event.getNewValue()))
+		{
+			return;
+		}
+
+		tripTracker.reset(System.currentTimeMillis());
+		configManager.setConfiguration("bosstripanalyzer", "resetTrip", false);
 	}
 
 	@Subscribe
