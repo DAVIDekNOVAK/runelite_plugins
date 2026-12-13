@@ -6,6 +6,8 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.NPC;
+import net.runelite.api.Player;
 import net.runelite.api.HitsplatID;
 import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
@@ -16,6 +18,7 @@ import net.runelite.api.events.ItemContainerChanged;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import javax.swing.SwingUtilities;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -108,10 +111,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 		tripTracker.startIfNeeded(System.currentTimeMillis());
 		tripTracker.addDamageTaken(event.getHitsplat().getAmount());
 
-		if (panel != null)
-		{
-			panel.fighting();
-		}
+		hideSummaryDuringCombat();
 	}
 
 	@Subscribe
@@ -190,6 +190,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// TODO: Record timings and detect idle periods.
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
+		hideSummaryDuringCombat();
 	}
 
 	@Subscribe
@@ -200,6 +201,25 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// displayed after the kill/trip per docs/compliance.md.
 	}
 
+	/**
+	 * Blanks the summary while the player is fighting, so no numbers are readable
+	 * during combat. A tick check catches fights where no hitsplat ever lands on the
+	 * player, such as safespotting or a boss that attacks somebody else.
+	 */
+	private void hideSummaryDuringCombat()
+	{
+		if (panel == null)
+		{
+			return;
+		}
+
+		Player local = client.getLocalPlayer();
+		if (local != null && local.getInteracting() instanceof NPC)
+		{
+			panel.fighting();
+		}
+	}
+
 	private void showSummary()
 	{
 		if (panel == null || navButton == null || !config.showSummaryAfterKill())
@@ -208,7 +228,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 		}
 
 		panel.showTrip(tripTracker.getCurrent());
-		clientToolbar.openPanel(navButton);
+		SwingUtilities.invokeLater(() -> clientToolbar.openPanel(navButton));
 	}
 
 	@Provides

@@ -64,8 +64,9 @@ and is replaced with a fresh instance when a new trip starts.
 A `PluginPanel` that renders a finished `TripStats` instance: damage by attack
 type, consumables, durations and personal records. It is registered as a sidebar
 navigation button in `startUp()` and removed in `shutDown()`. It is opened once a kill has
-ended or the trip is over, and is hidden again as soon as the next boss is alive;
-it never opens during combat. An overlay is optional; if one is added
+ended or the trip is over, and blanks its numbers on the first tick where the player
+is interacting with an NPC and on any damage splat, so nothing stays readable during
+combat. An overlay is optional; if one is added
 later it must obey the same post-combat rule and stay hidden while the trip is
 active.
 

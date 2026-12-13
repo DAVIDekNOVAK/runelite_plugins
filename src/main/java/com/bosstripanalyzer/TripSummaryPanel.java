@@ -10,9 +10,8 @@ import javax.swing.SwingUtilities;
 import net.runelite.client.ui.PluginPanel;
 
 /**
- * Sidebar panel that renders the last finished kill. It shows numbers only once a
- * kill has ended and goes blank as soon as the next fight starts, so nothing is
- * readable during combat.
+ * Sidebar panel that renders the trip totals once a kill has ended. It blanks itself
+ * while the player is fighting, so no numbers are readable during combat.
  */
 public class TripSummaryPanel extends PluginPanel
 {
