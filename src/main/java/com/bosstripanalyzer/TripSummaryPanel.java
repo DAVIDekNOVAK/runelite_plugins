@@ -17,6 +17,8 @@ public class TripSummaryPanel extends PluginPanel
 {
 	private static final String EMPTY = "\u2014";
 
+	private boolean showing;
+
 	private final JLabel killsValue = valueLabel();
 	private final JLabel damageValue = valueLabel();
 	private final JLabel foodValue = valueLabel();
@@ -40,10 +42,12 @@ public class TripSummaryPanel extends PluginPanel
 	}
 
 	/**
-	 * Shows the finished kill. Must be called on the Swing event dispatch thread.
+	 * Shows the finished kill. Safe to call from the client thread; the update is
+	 * marshalled to the Swing event dispatch thread.
 	 */
 	public void showTrip(final TripStats stats)
 	{
+		showing = true;
 		SwingUtilities.invokeLater(() ->
 		{
 			killsValue.setText(String.valueOf(stats.getKillCount()));
@@ -58,6 +62,12 @@ public class TripSummaryPanel extends PluginPanel
 	 */
 	public void fighting()
 	{
+		if (!showing)
+		{
+			return;
+		}
+
+		showing = false;
 		SwingUtilities.invokeLater(() ->
 		{
 			killsValue.setText(EMPTY);

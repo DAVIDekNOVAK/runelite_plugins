@@ -111,7 +111,10 @@ public class BossTripAnalyzerPlugin extends Plugin
 		tripTracker.startIfNeeded(System.currentTimeMillis());
 		tripTracker.addDamageTaken(event.getHitsplat().getAmount());
 
-		hideSummaryDuringCombat();
+		if (panel != null)
+		{
+			panel.fighting();
+		}
 	}
 
 	@Subscribe
@@ -190,7 +193,10 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// TODO: Record timings and detect idle periods.
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
-		hideSummaryDuringCombat();
+		if (panel != null)
+		{
+			panel.fighting();
+		}
 	}
 
 	@Subscribe
@@ -220,9 +226,15 @@ public class BossTripAnalyzerPlugin extends Plugin
 		}
 	}
 
+	private boolean isFighting()
+	{
+		Player local = client.getLocalPlayer();
+		return local != null && local.getInteracting() instanceof NPC;
+	}
+
 	private void showSummary()
 	{
-		if (panel == null || navButton == null || !config.showSummaryAfterKill())
+		if (panel == null || navButton == null || !config.showSummaryAfterKill() || isFighting())
 		{
 			return;
 		}
