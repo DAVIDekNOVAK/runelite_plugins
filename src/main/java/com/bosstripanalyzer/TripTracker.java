@@ -59,6 +59,11 @@ public class TripTracker
 	 */
 	public void recordKill()
 	{
+		if (!current.isActive())
+		{
+			return;
+		}
+
 		current.setKillCount(current.getKillCount() + 1);
 		current.setDamageTakenThisKill(0);
 	}

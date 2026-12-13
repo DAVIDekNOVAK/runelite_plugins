@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.gameval.HitsplatID;
 import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
@@ -57,6 +58,11 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
 		if (event.getActor() != client.getLocalPlayer())
+		{
+			return;
+		}
+
+		if (event.getHitsplat().getHitsplatType() == HitsplatID.HEAL)
 		{
 			return;
 		}
