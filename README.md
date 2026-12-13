@@ -9,8 +9,9 @@ reviewing your performance afterwards, never as a combat helper.
 
 [![Build](https://github.com/DAVIDekNOVAK/runelite_plugins/actions/workflows/build.yml/badge.svg)](https://github.com/DAVIDekNOVAK/runelite_plugins/actions/workflows/build.yml)
 
-> The badge above is a placeholder: the `build.yml` workflow is added in a later
-> phase, so it will show "no status" until then.
+CI runs on every push and on every pull request. A fork has Actions disabled until
+it is enabled by hand, so the badge above stays grey until you follow
+[docs/repo-setup.md](docs/repo-setup.md).
 
 ## Features (planned)
 

@@ -36,6 +36,10 @@ JDK on this machine: never claim a build or a test passed, ask the user to run i
 - Small commits, one logical change each, Conventional Commits, imperative subject
   under ~72 characters, body explains why.
 - Commit and push with the `commit-push` skill.
+- Merge a pull request only when the user explicitly asks for that specific PR (for
+  example `merge PR #3`). Before merging, confirm the checks are green with
+  `gh pr checks` and use a squash merge. Without that instruction, open the PR and
+  stop.
 - If a command is rejected by the permission layer, stop and ask the user. Never
   bypass it with an absolute path, an alias or another tool.
 - Do not add external dependencies without asking the user first.
