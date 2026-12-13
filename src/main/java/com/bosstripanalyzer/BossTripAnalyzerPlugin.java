@@ -3,6 +3,7 @@ package com.bosstripanalyzer;
 import com.google.inject.Provides;
 import javax.inject.Inject;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
@@ -13,6 +14,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
@@ -59,9 +61,17 @@ public class BossTripAnalyzerPlugin extends Plugin
 	@Subscribe
 	public void onChatMessage(ChatMessage event)
 	{
-		// TODO: Detect trip boundary and loot messages.
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
+		if (event.getType() != ChatMessageType.GAMEMESSAGE)
+		{
+			return;
+		}
+
+		KillMessageParser.parse(Text.removeTags(event.getMessage())).ifPresent(killMessage ->
+			log.debug("Kill message: boss={} kills={} duration={} pb={}",
+				killMessage.getBossName(), killMessage.getKillCount(),
+				killMessage.getDuration(), killMessage.isPersonalBest()));
 	}
 
 	@Subscribe
