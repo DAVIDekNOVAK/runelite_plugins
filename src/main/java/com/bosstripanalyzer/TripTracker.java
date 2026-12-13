@@ -40,6 +40,35 @@ public class TripTracker
 	}
 
 	/**
+	 * Adds damage the player just took to the trip and to the kill in progress.
+	 */
+	public void addDamageTaken(int amount)
+	{
+		if (amount <= 0 || !current.isActive())
+		{
+			return;
+		}
+
+		current.setDamageTakenOther(current.getDamageTakenOther() + amount);
+		current.setDamageTakenThisKill(current.getDamageTakenThisKill() + amount);
+	}
+
+	/**
+	 * Counts a finished kill and resets the per-kill damage, so the next kill starts
+	 * from zero while the trip totals keep growing.
+	 */
+	public void recordKill()
+	{
+		if (!current.isActive())
+		{
+			return;
+		}
+
+		current.setKillCount(current.getKillCount() + 1);
+		current.setDamageTakenThisKill(0);
+	}
+
+	/**
 	 * Ends the running trip and freezes its duration. Does nothing when no trip is
 	 * active, so a logout without combat is not a trip.
 	 */

@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.gameval.HitsplatID;
 import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
@@ -61,7 +62,13 @@ public class BossTripAnalyzerPlugin extends Plugin
 			return;
 		}
 
+		if (event.getHitsplat().getHitsplatType() == HitsplatID.HEAL)
+		{
+			return;
+		}
+
 		tripTracker.startIfNeeded(System.currentTimeMillis());
+		tripTracker.addDamageTaken(event.getHitsplat().getAmount());
 	}
 
 	@Subscribe
@@ -110,9 +117,16 @@ public class BossTripAnalyzerPlugin extends Plugin
 		}
 
 		KillMessageParser.parse(Text.removeTags(event.getMessage())).ifPresent(killMessage ->
+		{
+			if (killMessage.getKillCount() >= 0)
+			{
+				tripTracker.recordKill();
+			}
+
 			log.debug("Kill message: boss={} kills={} duration={} pb={}",
 				killMessage.getBossName(), killMessage.getKillCount(),
-				killMessage.getDuration(), killMessage.isPersonalBest()));
+				killMessage.getDuration(), killMessage.isPersonalBest());
+		});
 	}
 
 	@Subscribe

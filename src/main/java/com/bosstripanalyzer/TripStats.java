@@ -18,6 +18,7 @@ public class TripStats
 	private int damageTakenRanged;
 	private int damageTakenMagic;
 	private int damageTakenOther;
+	private int damageTakenThisKill;
 	private int foodEaten;
 	private int prayerPotionsDrunk;
 	private Map<String, BossRecord> personalRecords = new HashMap<>();
