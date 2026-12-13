@@ -30,9 +30,9 @@ or panel is visible during combat, and no code path sends actions to the server.
 
 The plugin entry point. It carries the `@PluginDescriptor` (display name "Boss
 Trip Analyzer", config group `bosstripanalyzer`) and implements `startUp()` and
-`shutDown()`. `startUp()` registers the event subscriptions and creates the
-recording state; `shutDown()` removes every subscription, stops the panel and
-releases the `TripStats` instance. It is the only class that talks to RuneLite's
+`shutDown()`. RuneLite registers the `@Subscribe` methods itself, so the class
+keeps no subscription list of its own; `shutDown()` releases the plugin state and
+stops anything the plugin started. It is the only class that talks to RuneLite's
 event bus.
 
 ### `BossTripAnalyzerConfig`
