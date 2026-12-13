@@ -17,7 +17,7 @@ timing, counter or where-to-stand indicators; read
 
 - Package `com.bosstripanalyzer`; the `com.example` code is a fork leftover.
 - `BossTripAnalyzerPlugin` - `@PluginDescriptor`, lifecycle, subscriptions.
-- `BossTripAnalyzerConfig` - config items, group `boss-trip-analyzer`.
+- `BossTripAnalyzerConfig` - config items, group `bosstripanalyzer`.
 - `TripStats` - trip data collected during combat.
 - `TripSummaryPanel` - Swing panel shown after the trip; overlay optional.
 - `BossTripAnalyzerPluginTest` - manual dev-client launcher with `main()`.

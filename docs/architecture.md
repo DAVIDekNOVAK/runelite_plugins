@@ -29,7 +29,7 @@ or panel is visible during combat, and no code path sends actions to the server.
 ### `BossTripAnalyzerPlugin`
 
 The plugin entry point. It carries the `@PluginDescriptor` (display name "Boss
-Trip Analyzer", config group `boss-trip-analyzer`) and implements `startUp()` and
+Trip Analyzer", config group `bosstripanalyzer`) and implements `startUp()` and
 `shutDown()`. `startUp()` registers the event subscriptions and creates the
 recording state; `shutDown()` removes every subscription, stops the panel and
 releases the `TripStats` instance. It is the only class that talks to RuneLite's
@@ -59,7 +59,7 @@ and is replaced with a fresh instance when a new trip starts.
 
 ### `TripSummaryPanel`
 
-A Swing panel that renders a finished `TripStats` instance: damage by attack
+A `PluginPanel` that renders a finished `TripStats` instance: damage by attack
 type, consumables, durations and personal records. It is opened only after the
 trip has ended and never during combat. An overlay is optional; if one is added
 later it must obey the same post-combat rule and stay hidden while the trip is
@@ -67,7 +67,7 @@ active.
 
 ## Data model
 
-`TripStats` is planned to hold the following fields:
+`TripStats` holds the following fields:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ active.
 | `personalRecords` | `Map<String, BossRecord>` | Per-boss best duration and lowest damage taken. |
 | `active` | `boolean` | Whether the trip is still in progress. |
 
-`BossRecord` (planned) stores the boss name, the best kill duration and the
+`BossRecord` stores the boss name, the best kill duration and the
 lowest damage taken for that boss.
 
 ## RuneLite events used
@@ -136,8 +136,8 @@ All classes live in the `com.bosstripanalyzer` package under
 | `BossTripAnalyzerConfig` | Configuration interface. |
 | `TripStats` | Trip data model. |
 | `TripSummaryPanel` | Post-trip Swing summary. |
-| Event handlers | Silent recording of hitsplats, deaths, chat, ticks and items. |
+| Event subscriptions | Silent recording of hitsplats, deaths, chat, ticks and items; they live in `BossTripAnalyzerPlugin` until they grow. |
 
-A manual development launcher, `BossTripAnalyzerPluginTest`, is planned under
+A manual development launcher, `BossTripAnalyzerPluginTest`, lives under
 `src/test/java/com/bosstripanalyzer/` and is used only by `./gradlew run`; it is
 not part of the shipped plugin.

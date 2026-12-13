@@ -50,7 +50,10 @@ Not listed yet. Submission to the Plugin Hub is planned for a later release; see
 - JDK 11 is required. No JDK is bundled with this repository and the build has
   not been verified on every platform, so make sure `java -version` reports 11.
 - Build the plugin with `./gradlew build`.
-- Start the development client with `./gradlew run`.
+- Start the development client with `./gradlew run`. That task runs the manual
+  launcher `com.bosstripanalyzer.BossTripAnalyzerPluginTest`, which loads the plugin
+  with `ExternalPluginManager.loadBuiltin` and starts RuneLite in developer mode.
+  It is a launcher for hand testing, not a unit test.
 
 Logging in to the development client requires the Jagex Accounts instructions at
 <https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts>.
