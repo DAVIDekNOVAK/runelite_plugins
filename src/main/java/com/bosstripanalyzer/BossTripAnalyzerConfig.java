@@ -1,0 +1,39 @@
+package com.bosstripanalyzer;
+
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigItem;
+
+@ConfigGroup("bosstripanalyzer")
+public interface BossTripAnalyzerConfig extends Config
+{
+	@ConfigItem(
+		keyName = "showSummaryAfterKill",
+		name = "Summary after kill",
+		description = "Shows the summary of the kill after it has ended, never during the fight"
+	)
+	default boolean showSummaryAfterKill()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "showSummaryAfterTrip",
+		name = "Summary after trip",
+		description = "Shows the summary of the trip when the trip has ended, never during combat"
+	)
+	default boolean showSummaryAfterTrip()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "chatMessageOnPersonalRecord",
+		name = "Chat message on personal record",
+		description = "Sends an optional chat message after the fight when a personal record is beaten"
+	)
+	default boolean chatMessageOnPersonalRecord()
+	{
+		return false;
+	}
+}
