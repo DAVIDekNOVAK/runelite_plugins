@@ -116,7 +116,18 @@ public class BossTripAnalyzerPlugin extends Plugin
 			return;
 		}
 
-		KillMessageParser.parse(Text.removeTags(event.getMessage())).ifPresent(killMessage ->
+		String message = Text.removeTags(event.getMessage());
+
+		if (ConsumableCounter.isFood(message))
+		{
+			tripTracker.addFoodEaten();
+		}
+		else if (ConsumableCounter.isPotion(message))
+		{
+			tripTracker.addPotionDrunk();
+		}
+
+		KillMessageParser.parse(message).ifPresent(killMessage ->
 		{
 			if (killMessage.getKillCount() >= 0)
 			{
