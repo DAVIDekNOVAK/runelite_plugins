@@ -49,7 +49,7 @@ public final class KillMessageParser
 		Matcher fightDurationMatcher = FIGHT_DURATION_PATTERN.matcher(message);
 		if (fightDurationMatcher.matches())
 		{
-			boolean personalBest = message.contains("(new personal best)") || message.contains("Personal best:");
+			boolean personalBest = message.contains("(new personal best)");
 			return Optional.of(new KillMessage(null, -1, fightDurationMatcher.group(1), personalBest));
 		}
 
