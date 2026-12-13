@@ -3,9 +3,9 @@
 Boss Trip Analyzer is a RuneLite plugin that summarizes a boss trip **after** it
 has ended: how much damage you took and from which attack type, how much food and
 how many prayer potions you consumed, how long the kills and the whole trip took,
-and how that compares to your personal records. It records silently during combat
-and shows nothing until the fight is over, so it works as a learning tool for
-reviewing your performance afterwards, never as a combat helper.
+and how that compares to your personal records. It records silently while a boss is
+alive and only shows a summary once a kill has ended or the trip is over, so it
+works as a learning tool for reviewing your performance, never as a combat helper.
 
 [![Build](https://github.com/DAVIDekNOVAK/runelite_plugins/actions/workflows/build.yml/badge.svg)](https://github.com/DAVIDekNOVAK/runelite_plugins/actions/workflows/build.yml)
 
