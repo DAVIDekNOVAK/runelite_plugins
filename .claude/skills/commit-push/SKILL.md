@@ -74,7 +74,11 @@ description: Commit one finished, buildable change with a Conventional Commit, p
 
 - Never `--force` or `-f` on a shared branch; never amend a pushed commit.
 - Never commit to `master`; never commit secrets, tokens or personal data.
-- Never merge a pull request yourself.
+- Never merge a pull request on your own initiative. Merge only when the user
+  explicitly asks for that specific PR (for example "merge PR #3"), and never a PR
+  that was not named. Before merging, verify the checks are green with
+  `gh pr checks --repo DAVIDekNOVAK/runelite_plugins <number>`, then merge with
+  `gh pr merge --squash`. Without that instruction, open the PR and stop.
 - If the permission layer denies a command, stop and ask the user. Do not work around
   it with absolute paths, alternative commands or other tools.
 
