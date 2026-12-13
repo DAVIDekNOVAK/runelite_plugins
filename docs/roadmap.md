@@ -16,7 +16,7 @@ The roadmap is a list of small, separately shippable steps; every step must pass
   `KillMessageParser` with no `Client` dependency.
 - [x] Track the current trip in a `TripTracker`: start on the first hitsplat on the
   player, end on logout or a manual reset from the config.
-- [ ] Sum damage taken from the local player's hitsplats, per kill and per trip.
+- [x] Sum damage taken from the local player's hitsplats, per kill and per trip.
 - [ ] Count food and potions from the eat and drink messages, per kill and per trip.
 - [ ] Show the summary in the sidebar panel once a kill ends, plus an optional
   client-side chat line per config.
