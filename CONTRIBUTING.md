@@ -29,8 +29,7 @@ option can turn off, and it is not negotiable for "just one small overlay".
 
 ## Workflow
 
-1. Branch off the default branch (`main` or `master`, whichever the repository
-   currently uses). Never commit directly to it.
+1. The default branch is `master`; branch off it and never commit directly to it.
    Use a typed prefix: `feat/...`, `fix/...`, `docs/...`, `ci/...`, `chore/...`
    (for example `docs/compliance-checklist` or `feat/trip-stats`).
 2. Commit in small steps. One logical change per commit:

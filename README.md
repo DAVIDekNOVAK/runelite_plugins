@@ -59,7 +59,7 @@ Logging in to the development client requires the Jagex Accounts instructions at
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, commit conventions and
 the compliance checklist, and [docs/architecture.md](docs/architecture.md) for the
 planned design. Changes are prepared on `docs/...`, `feat/...` or `ci/...`
-branches, never on the default branch (main/master).
+branches, never on `master`.
 
 ## License
 
