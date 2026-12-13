@@ -12,7 +12,7 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 
 ## v0.2 — Trip analysis MVP
 
-- [ ] Parse `Your <boss> kill count is: N` and `Fight duration: ...` game messages in a
+- [x] Parse `Your <boss> kill count is: N` and `Fight duration: ...` game messages in a
   `KillMessageParser` with no `Client` dependency.
 - [ ] Track the current trip in a `TripTracker`: start on the first hitsplat from a boss,
   end on a bank or teleport, or reset manually from the config.
