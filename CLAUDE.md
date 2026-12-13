@@ -31,10 +31,25 @@ JDK on this machine: never claim a build or a test passed, ask the user to run i
 
 ## Work
 
-- Never commit to the default branch (main/master); use `feat/...`, `fix/...`,
-  `docs/...`, `ci/...` or `chore/...`.
+- The default branch is `master`. Never commit or push to it directly; work on
+  `feat/...`, `fix/...`, `docs/...`, `ci/...` or `chore/...` instead.
 - Small commits, one logical change each, Conventional Commits, imperative subject
   under ~72 characters, body explains why.
-- Commit and push with the `commit-push` skill (added in a later phase; until then
-  follow [CONTRIBUTING.md](CONTRIBUTING.md) by hand).
+- Commit and push with the `commit-push` skill.
+- If a command is rejected by the permission layer, stop and ask the user. Never
+  bypass it with an absolute path, an alias or another tool.
 - Do not add external dependencies without asking the user first.
+
+## Skills
+
+The skills in `.claude/skills/` hold the repeatable procedures; load the one that
+applies instead of re-inventing the steps.
+
+- `commit-push` - after every finished, buildable change: runs the build gate,
+  commits with Conventional Commits, pushes the branch and opens or refreshes the PR.
+- `new-feature` - to implement the next unchecked item in
+  [docs/roadmap.md](docs/roadmap.md) step by step.
+- `release` - to cut a SemVer release: bump, `vX.Y.Z` tag and the Plugin Hub
+  commit-hash text.
+- `compliance-check` - before asking for review, or on any diff that touches combat
+  data: reports PASS, PARTIAL or FAIL against [docs/compliance.md](docs/compliance.md).
