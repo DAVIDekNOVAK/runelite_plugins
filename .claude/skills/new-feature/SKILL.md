@@ -48,7 +48,7 @@ description: Implement the next unchecked roadmap item as a compliant, reviewabl
 9. Verify. Check `java -version` first, then `./gradlew build` when a JDK is
    available; if it is not, say so and never claim a build passed. Finish by telling
    the user what to test in the development client: a full kill with nothing shown
-   during combat, the summary appearing only after the trip, a logout mid-trip, a
+   while a boss is alive, the summary appearing once the kill ends, a logout mid-trip, a
    world hop and a second trip in the same session. A clean client start is not a
    passing test.
 

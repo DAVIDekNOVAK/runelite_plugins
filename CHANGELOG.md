@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- Plugin skeleton in `com.bosstripanalyzer` with the plugin, config, trip model and an
+  empty summary panel; no functionality yet.
 - Project documentation: README, architecture, compliance, roadmap, contributing.
 - Repository tooling: continuous integration, issue and pull request templates, and
   agent skills.

@@ -18,7 +18,9 @@ Settings -> Branches -> Add branch protection rule (or a ruleset with the same
 settings):
 
 - Branch name pattern: `master`.
-- Require a pull request before merging, with at least 1 approval.
+- Require a pull request before merging, with **0 required approvals**. The repository
+  has a single maintainer, and GitHub does not let you approve your own pull request,
+  so any higher number would block every merge.
 - Require status checks to pass before merging, and select `build`, the job from
   `.github/workflows/build.yml`.
 - Require branches to be up to date before merging.

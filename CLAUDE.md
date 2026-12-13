@@ -15,11 +15,11 @@ timing, counter or where-to-stand indicators; read
 
 ## Layout
 
-- Package `com.bosstripanalyzer`; the `com.example` code is a fork leftover.
+- Package `com.bosstripanalyzer`; the template's `com.example` code is gone.
 - `BossTripAnalyzerPlugin` - `@PluginDescriptor`, lifecycle, subscriptions.
-- `BossTripAnalyzerConfig` - config items, group `boss-trip-analyzer`.
+- `BossTripAnalyzerConfig` - config items, group `bosstripanalyzer`.
 - `TripStats` - trip data collected during combat.
-- `TripSummaryPanel` - Swing panel shown after the trip; overlay optional.
+- `TripSummaryPanel` - `PluginPanel` shown once a kill has ended or the trip is over.
 - `BossTripAnalyzerPluginTest` - manual dev-client launcher with `main()`.
 - Read [docs/architecture.md](docs/architecture.md) and
   [docs/roadmap.md](docs/roadmap.md) before implementing a feature.

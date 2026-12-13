@@ -5,10 +5,10 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 
 ## v0.1 — Skeleton
 
-- [ ] Rename the fork's package from `com.example` to `com.bosstripanalyzer`.
-- [ ] Add `BossTripAnalyzerPlugin` with `@PluginDescriptor` and empty `startUp()` / `shutDown()`.
-- [ ] Add `BossTripAnalyzerConfig` with a config group of `boss-trip-analyzer`.
-- [ ] Update `runelite-plugin.properties` with the plugin display name and main class.
+- [x] Rename the fork's package from `com.example` to `com.bosstripanalyzer`.
+- [x] Add `BossTripAnalyzerPlugin` with `@PluginDescriptor` and empty `startUp()` / `shutDown()`.
+- [x] Add `BossTripAnalyzerConfig` with a config group of `bosstripanalyzer`.
+- [x] Update `runelite-plugin.properties` with the plugin display name and main class.
 
 ## v0.2 — Damage tracking
 
@@ -34,10 +34,10 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 ## v0.5 — Summary panel
 
 - [ ] Add `TripSummaryPanel` that renders damage, consumables and durations from `TripStats`.
-- [ ] Keep `TripSummaryPanel` hidden until the trip ends, so it is shown only after the trip ends and never during combat.
+- [ ] Keep `TripSummaryPanel` hidden while a boss is alive: it opens once a kill has ended or the trip is over.
 - [ ] Marshal all panel updates to the Swing event dispatch thread.
 - [ ] Add a setting to open the summary automatically, defaulting to on.
-- [ ] Confirm in the development client that no UI appears before the trip ends.
+- [ ] Confirm in the development client that no UI appears while a boss is alive.
 
 ## v0.6 — Personal records
 

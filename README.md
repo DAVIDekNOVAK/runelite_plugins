@@ -3,9 +3,9 @@
 Boss Trip Analyzer is a RuneLite plugin that summarizes a boss trip **after** it
 has ended: how much damage you took and from which attack type, how much food and
 how many prayer potions you consumed, how long the kills and the whole trip took,
-and how that compares to your personal records. It records silently during combat
-and shows nothing until the fight is over, so it works as a learning tool for
-reviewing your performance afterwards, never as a combat helper.
+and how that compares to your personal records. It records silently while a boss is
+alive and only shows a summary once a kill has ended or the trip is over, so it
+works as a learning tool for reviewing your performance, never as a combat helper.
 
 [![Build](https://github.com/DAVIDekNOVAK/runelite_plugins/actions/workflows/build.yml/badge.svg)](https://github.com/DAVIDekNOVAK/runelite_plugins/actions/workflows/build.yml)
 
@@ -19,7 +19,7 @@ it is enabled by hand, so the badge above stays grey until you follow
 - Food eaten and prayer potions consumed per trip.
 - Kill duration and total trip duration.
 - Per-boss personal records: best kill duration and lowest damage taken.
-- A summary panel that is shown only after the trip has ended.
+- A summary panel shown once a kill has ended (and when the trip ends), never while a boss is alive.
 
 Nothing in this list is implemented yet. See [docs/roadmap.md](docs/roadmap.md)
 for the planned order of work.
@@ -50,7 +50,10 @@ Not listed yet. Submission to the Plugin Hub is planned for a later release; see
 - JDK 11 is required. No JDK is bundled with this repository and the build has
   not been verified on every platform, so make sure `java -version` reports 11.
 - Build the plugin with `./gradlew build`.
-- Start the development client with `./gradlew run`.
+- Start the development client with `./gradlew run`. That task runs the manual
+  launcher `com.bosstripanalyzer.BossTripAnalyzerPluginTest`, which loads the plugin
+  with `ExternalPluginManager.loadBuiltin` and starts RuneLite in developer mode.
+  It is a launcher for hand testing, not a unit test.
 
 Logging in to the development client requires the Jagex Accounts instructions at
 <https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts>.

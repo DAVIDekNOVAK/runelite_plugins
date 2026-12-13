@@ -13,6 +13,10 @@ not be written.
 > **During combat the plugin may only record silently. Any display is only allowed
 > after the kill or trip has ended.**
 
+In practice: the summary may appear the moment a boss kill ends, even when the trip
+continues with another kill. It must never appear while the boss you are fighting is
+still alive, and never while the trip is in progress without a kill just having ended.
+
 This is the one rule every other rule in this file is built around. It applies to
 every future change, every new feature and every refactor. A pull request that
 shows anything while combat is in progress is rejected, no matter how useful the

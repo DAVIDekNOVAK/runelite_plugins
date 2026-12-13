@@ -1,10 +1,12 @@
 # Architecture
 
 Boss Trip Analyzer is a RuneLite plugin that records combat data silently while a
-boss trip is in progress and presents a summary only after the trip has ended. The
+boss trip is in progress and presents a summary only once a kill has ended or the trip
+is over. The
 design is deliberately small: a plugin entry point subscribes to RuneLite events,
 a set of handlers converts those events into plain data in a `TripStats`
-instance, and a Swing panel renders that data when the trip is over. No overlay
+instance, and a `PluginPanel` renders that data once a kill has ended or the trip is
+over. No overlay
 or panel is visible during combat, and no code path sends actions to the server.
 
 ```text
@@ -19,8 +21,8 @@ or panel is visible during combat, and no code path sends actions to the server.
                                                                   v
                                                      +----------------------+
                                                      | TripSummaryPanel     |
-                                                     | (shown only after    |
-                                                     |  the trip has ended) |
+                                                     | (shown after a kill  |
+                                                     |  or the trip ends)   |
                                                      +----------------------+
 ```
 
@@ -29,10 +31,10 @@ or panel is visible during combat, and no code path sends actions to the server.
 ### `BossTripAnalyzerPlugin`
 
 The plugin entry point. It carries the `@PluginDescriptor` (display name "Boss
-Trip Analyzer", config group `boss-trip-analyzer`) and implements `startUp()` and
-`shutDown()`. `startUp()` registers the event subscriptions and creates the
-recording state; `shutDown()` removes every subscription, stops the panel and
-releases the `TripStats` instance. It is the only class that talks to RuneLite's
+Trip Analyzer", config group `bosstripanalyzer`) and implements `startUp()` and
+`shutDown()`. RuneLite registers the `@Subscribe` methods itself, so the class
+keeps no subscription list of its own; `shutDown()` releases the plugin state and
+stops anything the plugin started. It is the only class that talks to RuneLite's
 event bus.
 
 ### `BossTripAnalyzerConfig`
@@ -59,20 +61,21 @@ and is replaced with a fresh instance when a new trip starts.
 
 ### `TripSummaryPanel`
 
-A Swing panel that renders a finished `TripStats` instance: damage by attack
-type, consumables, durations and personal records. It is opened only after the
-trip has ended and never during combat. An overlay is optional; if one is added
+A `PluginPanel` that renders a finished `TripStats` instance: damage by attack
+type, consumables, durations and personal records. It is opened once a kill has
+ended or the trip is over, and is hidden again as soon as the next boss is alive;
+it never opens during combat. An overlay is optional; if one is added
 later it must obey the same post-combat rule and stay hidden while the trip is
 active.
 
 ## Data model
 
-`TripStats` is planned to hold the following fields:
+`TripStats` holds the following fields:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `tripStart` | `Instant` / epoch millis | When the current trip started. |
-| `tripEnd` | `Instant` / epoch millis | When the trip ended; null while active. |
+| `tripStart` | `long` (epoch millis) | When the current trip started. |
+| `tripEnd` | `long` (epoch millis) | When the trip ended; `0` while it is active. |
 | `durationMs` | `long` | Trip duration in milliseconds. |
 | `killCount` | `int` | Boss kills recorded during the trip. |
 | `damageTakenMelee` | `int` | Damage taken from melee attacks. |
@@ -84,7 +87,7 @@ active.
 | `personalRecords` | `Map<String, BossRecord>` | Per-boss best duration and lowest damage taken. |
 | `active` | `boolean` | Whether the trip is still in progress. |
 
-`BossRecord` (planned) stores the boss name, the best kill duration and the
+`BossRecord` stores the boss name, the best kill duration and the
 lowest damage taken for that boss.
 
 ## RuneLite events used
@@ -97,21 +100,24 @@ lowest damage taken for that boss.
 | `GameTick` | Tick timestamps for durations and idle detection. | Only the tick number is read; no scene scanning. |
 | `ItemContainerChanged` | Inventory changes used to count food eaten and prayer potions drunk. | Diffed between events; no I/O. |
 
-Every handler records silently. No event handler opens a panel, draws an overlay,
-plays a sound or writes a chat message.
+Every handler records silently. No event handler opens a panel, draws an overlay or
+plays a sound, and the only chat write the plugin will ever do is the optional local
+message after a kill that the config enables.
 
 ## State machine
 
 ```text
 IDLE --(trip starts / first combat)--> ACTIVE
-ACTIVE --(kill + trip boundary, or player death)--> SUMMARY
-SUMMARY --(panel closed / next trip starts)--> IDLE
+ACTIVE --(boss kill ends, or player death)--> SUMMARY
+SUMMARY --(next boss alive)--> ACTIVE
+SUMMARY --(panel closed / trip over)--> IDLE
 ```
 
 - `IDLE`: no trip in progress, nothing recorded, nothing shown.
 - `ACTIVE`: a trip is in progress; events are recorded silently and no UI is
   displayed.
-- `SUMMARY`: the trip has ended and `TripSummaryPanel` may be shown.
+- `SUMMARY`: a kill just ended or the trip is over and `TripSummaryPanel` may be
+  shown; entering combat with another boss returns to `ACTIVE` and hides it.
 - Returning to `IDLE` discards the transient trip state after the summary has
   been presented.
 
@@ -136,8 +142,8 @@ All classes live in the `com.bosstripanalyzer` package under
 | `BossTripAnalyzerConfig` | Configuration interface. |
 | `TripStats` | Trip data model. |
 | `TripSummaryPanel` | Post-trip Swing summary. |
-| Event handlers | Silent recording of hitsplats, deaths, chat, ticks and items. |
+| Event subscriptions | Silent recording of hitsplats, deaths, chat, ticks and items; they live in `BossTripAnalyzerPlugin` until they grow. |
 
-A manual development launcher, `BossTripAnalyzerPluginTest`, is planned under
+A manual development launcher, `BossTripAnalyzerPluginTest`, lives under
 `src/test/java/com/bosstripanalyzer/` and is used only by `./gradlew run`; it is
 not part of the shipped plugin.
