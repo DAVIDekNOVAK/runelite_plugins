@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 public final class KillMessageParser
 {
 	private static final Pattern KILL_COUNT_PATTERN =
-		Pattern.compile("^Your (.+) kill count is: (\\d+)\\.?$");
+		Pattern.compile("^Your (.+) kill count is: ?([0-9,]+)\\.?$");
 
 	private static final Pattern FIGHT_DURATION_PATTERN =
 		Pattern.compile("^Fight duration: (\\d+:\\d{2}(?:\\.\\d{1,2})?)[. ]*(?:\\(new personal best\\)|Personal best: .*)?\\.?$");
@@ -116,7 +116,7 @@ public final class KillMessageParser
 	{
 		try
 		{
-			return Optional.of(Integer.parseInt(digits));
+			return Optional.of(Integer.parseInt(digits.replace(",", "")));
 		}
 		catch (NumberFormatException ex)
 		{
