@@ -37,7 +37,7 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 - [ ] Keep `TripSummaryPanel` hidden while a boss is alive: it opens once a kill has ended or the trip is over.
 - [ ] Marshal all panel updates to the Swing event dispatch thread.
 - [ ] Add a setting to open the summary automatically, defaulting to on.
-- [ ] Confirm in the development client that no UI appears before the trip ends.
+- [ ] Confirm in the development client that no UI appears while a boss is alive.
 
 ## v0.6 — Personal records
 

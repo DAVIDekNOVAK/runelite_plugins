@@ -5,7 +5,8 @@ boss trip is in progress and presents a summary only once a kill has ended or th
 is over. The
 design is deliberately small: a plugin entry point subscribes to RuneLite events,
 a set of handlers converts those events into plain data in a `TripStats`
-instance, and a Swing panel renders that data when the trip is over. No overlay
+instance, and a `PluginPanel` renders that data once a kill has ended or the trip is
+over. No overlay
 or panel is visible during combat, and no code path sends actions to the server.
 
 ```text
@@ -73,8 +74,8 @@ active.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `tripStart` | `Instant` / epoch millis | When the current trip started. |
-| `tripEnd` | `Instant` / epoch millis | When the trip ended; null while active. |
+| `tripStart` | `long` (epoch millis) | When the current trip started. |
+| `tripEnd` | `long` (epoch millis) | When the trip ended; `0` while it is active. |
 | `durationMs` | `long` | Trip duration in milliseconds. |
 | `killCount` | `int` | Boss kills recorded during the trip. |
 | `damageTakenMelee` | `int` | Damage taken from melee attacks. |
@@ -99,15 +100,17 @@ lowest damage taken for that boss.
 | `GameTick` | Tick timestamps for durations and idle detection. | Only the tick number is read; no scene scanning. |
 | `ItemContainerChanged` | Inventory changes used to count food eaten and prayer potions drunk. | Diffed between events; no I/O. |
 
-Every handler records silently. No event handler opens a panel, draws an overlay,
-plays a sound or writes a chat message.
+Every handler records silently. No event handler opens a panel, draws an overlay or
+plays a sound, and the only chat write the plugin will ever do is the optional local
+message after a kill that the config enables.
 
 ## State machine
 
 ```text
 IDLE --(trip starts / first combat)--> ACTIVE
-ACTIVE --(kill + trip boundary, or player death)--> SUMMARY
-SUMMARY --(panel closed / next trip starts)--> IDLE
+ACTIVE --(boss kill ends, or player death)--> SUMMARY
+SUMMARY --(next boss alive)--> ACTIVE
+SUMMARY --(panel closed / trip over)--> IDLE
 ```
 
 - `IDLE`: no trip in progress, nothing recorded, nothing shown.
