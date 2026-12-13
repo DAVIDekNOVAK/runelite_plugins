@@ -1,0 +1,143 @@
+# Architecture
+
+Boss Trip Analyzer is a RuneLite plugin that records combat data silently while a
+boss trip is in progress and presents a summary only after the trip has ended. The
+design is deliberately small: a plugin entry point subscribes to RuneLite events,
+a set of handlers converts those events into plain data in a `TripStats`
+instance, and a Swing panel renders that data when the trip is over. No overlay
+or panel is visible during combat, and no code path sends actions to the server.
+
+```text
++----------------------+      +----------------------+      +------------+
+| RuneLite game events | ---> | recording handlers   | ---> | TripStats  |
+| (hitsplats, deaths,  |      | (silent, accumulate  |      | (data      |
+| chat, ticks, items)  |      |  in memory only)     |      |  model)    |
++----------------------+      +----------------------+      +------------+
+                                                                  |
+                                     trip ends (kill / death /   |
+                                     trip boundary detected)      |
+                                                                  v
+                                                     +----------------------+
+                                                     | TripSummaryPanel     |
+                                                     | (shown only after    |
+                                                     |  the trip has ended) |
+                                                     +----------------------+
+```
+
+## Components
+
+### `BossTripAnalyzerPlugin`
+
+The plugin entry point. It carries the `@PluginDescriptor` (display name "Boss
+Trip Analyzer", config group `boss-trip-analyzer`) and implements `startUp()` and
+`shutDown()`. `startUp()` registers the event subscriptions and creates the
+recording state; `shutDown()` removes every subscription, stops the panel and
+releases the `TripStats` instance. It is the only class that talks to RuneLite's
+event bus.
+
+### `BossTripAnalyzerConfig`
+
+The settings interface. It holds user-facing options such as whether the summary
+panel opens automatically after a trip. All defaults must be safe: the plugin
+records silently and does nothing invasive. Config keys and the config group are
+never renamed without a migration.
+
+### Event recording handlers
+
+Small, single-purpose handlers that translate RuneLite events into `TripStats`
+updates: hitsplat classification, kill and death detection, chat message
+filtering, tick-based timing, and inventory diffing for consumables. They run on
+the client thread, do no I/O and produce no visual output. Their only job is to
+keep the data model current while the trip is active.
+
+### `TripStats`
+
+The in-memory data model for one trip. It is a plain Java object (Lombok data
+class) with no RuneLite dependencies beyond the values it stores, which keeps it
+easy to unit test. It tracks the fields listed under [Data model](#data-model)
+and is replaced with a fresh instance when a new trip starts.
+
+### `TripSummaryPanel`
+
+A Swing panel that renders a finished `TripStats` instance: damage by attack
+type, consumables, durations and personal records. It is opened only after the
+trip has ended and never during combat. An overlay is optional; if one is added
+later it must obey the same post-combat rule and stay hidden while the trip is
+active.
+
+## Data model
+
+`TripStats` is planned to hold the following fields:
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `tripStart` | `Instant` / epoch millis | When the current trip started. |
+| `tripEnd` | `Instant` / epoch millis | When the trip ended; null while active. |
+| `durationMs` | `long` | Trip duration in milliseconds. |
+| `killCount` | `int` | Boss kills recorded during the trip. |
+| `damageTakenMelee` | `int` | Damage taken from melee attacks. |
+| `damageTakenRanged` | `int` | Damage taken from ranged attacks. |
+| `damageTakenMagic` | `int` | Damage taken from magic attacks. |
+| `damageTakenOther` | `int` | Damage taken that could not be classified. |
+| `foodEaten` | `int` | Food items consumed during the trip. |
+| `prayerPotionsDrunk` | `int` | Prayer potions consumed during the trip. |
+| `personalRecords` | `Map<String, BossRecord>` | Per-boss best duration and lowest damage taken. |
+| `active` | `boolean` | Whether the trip is still in progress. |
+
+`BossRecord` (planned) stores the boss name, the best kill duration and the
+lowest damage taken for that boss.
+
+## RuneLite events used
+
+| Event | What is read | Notes |
+| --- | --- | --- |
+| `HitsplatApplied` | Hitsplat amount on the local player and its `HitsplatType`, mapped to melee, ranged, magic or other. | Recorded silently; nothing is drawn. |
+| `ActorDeath` | Death of the local player (trip ends) and of the boss NPC (kill counted, kill timer stopped). | Used only as a trip-end and kill heuristic. |
+| `ChatMessage` | Loot and trip boundary messages, plus the local player's own death message. | Filtered by message type; nothing is displayed. |
+| `GameTick` | Tick timestamps for durations and idle detection. | Only the tick number is read; no scene scanning. |
+| `ItemContainerChanged` | Inventory changes used to count food eaten and prayer potions drunk. | Diffed between events; no I/O. |
+
+Every handler records silently. No event handler opens a panel, draws an overlay,
+plays a sound or writes a chat message.
+
+## State machine
+
+```text
+IDLE --(trip starts / first combat)--> ACTIVE
+ACTIVE --(kill + trip boundary, or player death)--> SUMMARY
+SUMMARY --(panel closed / next trip starts)--> IDLE
+```
+
+- `IDLE`: no trip in progress, nothing recorded, nothing shown.
+- `ACTIVE`: a trip is in progress; events are recorded silently and no UI is
+  displayed.
+- `SUMMARY`: the trip has ended and `TripSummaryPanel` may be shown.
+- Returning to `IDLE` discards the transient trip state after the summary has
+  been presented.
+
+## Threading and performance
+
+- Event handlers run on the client thread and only touch in-memory data.
+- No blocking network or disk I/O anywhere in the plugin; any future persistence
+  must use the client's async facilities.
+- `TripSummaryPanel` updates are marshalled to the Swing event dispatch thread;
+  game events never mutate Swing components directly.
+- No per-tick scene scans. The plugin relies on the events above instead of
+  polling the scene, and `GameTick` work is limited to timestamp bookkeeping.
+
+## Package layout
+
+All classes live in the `com.bosstripanalyzer` package under
+`src/main/java/com/bosstripanalyzer/`:
+
+| Class | Responsibility |
+| --- | --- |
+| `BossTripAnalyzerPlugin` | Plugin entry point and event subscriptions. |
+| `BossTripAnalyzerConfig` | Configuration interface. |
+| `TripStats` | Trip data model. |
+| `TripSummaryPanel` | Post-trip Swing summary. |
+| Event handlers | Silent recording of hitsplats, deaths, chat, ticks and items. |
+
+A manual development launcher, `BossTripAnalyzerPluginTest`, is planned under
+`src/test/java/com/bosstripanalyzer/` and is used only by `./gradlew run`; it is
+not part of the shipped plugin.
