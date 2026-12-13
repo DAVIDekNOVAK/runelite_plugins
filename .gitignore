@@ -31,3 +31,6 @@ nbproject/
 
 # Local agent state
 .agent/
+
+# Local Claude Code settings
+.claude/settings.local.json
