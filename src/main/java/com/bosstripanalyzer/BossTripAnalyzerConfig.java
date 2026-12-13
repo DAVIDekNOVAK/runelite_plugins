@@ -36,4 +36,14 @@ public interface BossTripAnalyzerConfig extends Config
 	{
 		return false;
 	}
+
+	@ConfigItem(
+		keyName = "resetTrip",
+		name = "Reset trip",
+		description = "Turn this on to end the current trip and start a fresh one; it switches itself off again"
+	)
+	default boolean resetTrip()
+	{
+		return false;
+	}
 }
