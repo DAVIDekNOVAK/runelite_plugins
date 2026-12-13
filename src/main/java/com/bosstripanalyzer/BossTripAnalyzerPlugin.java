@@ -14,6 +14,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.util.Text;
 
 @Slf4j
 @PluginDescriptor(
@@ -67,7 +68,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 			return;
 		}
 
-		KillMessageParser.parse(event.getMessage()).ifPresent(killMessage ->
+		KillMessageParser.parse(Text.removeTags(event.getMessage())).ifPresent(killMessage ->
 			log.debug("Kill message: boss={} kills={} duration={} pb={}",
 				killMessage.getBossName(), killMessage.getKillCount(),
 				killMessage.getDuration(), killMessage.isPersonalBest()));

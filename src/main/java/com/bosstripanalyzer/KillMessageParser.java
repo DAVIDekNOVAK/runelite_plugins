@@ -7,7 +7,8 @@ import java.util.regex.Pattern;
 
 /**
  * Pure parser for the chat messages RuneLite shows when a boss kill ends. It has no
- * state and no client dependency, so it can be unit tested on its own.
+ * state and no client dependency, so it can be unit tested on its own. Messages must
+ * arrive with their colour markup removed.
  */
 public final class KillMessageParser
 {
@@ -15,9 +16,7 @@ public final class KillMessageParser
 		Pattern.compile("^Your (.+) kill count is: (\\d+)\\.?$");
 
 	private static final Pattern FIGHT_DURATION_PATTERN =
-		Pattern.compile("^Fight duration: (\\d+:\\d{2}(?:\\.\\d)?)(?: \\(new personal best\\))?$");
-
-	private static final String PERSONAL_BEST_SUFFIX = " (new personal best)";
+		Pattern.compile("^Fight duration: (\\d+:\\d{2}(?:\\.\\d{1,2})?)[. ]*(?:\\(new personal best\\)|Personal best: .*)?\\.?$");
 
 	private KillMessageParser()
 	{
@@ -50,7 +49,7 @@ public final class KillMessageParser
 		Matcher fightDurationMatcher = FIGHT_DURATION_PATTERN.matcher(message);
 		if (fightDurationMatcher.matches())
 		{
-			boolean personalBest = message.endsWith(PERSONAL_BEST_SUFFIX);
+			boolean personalBest = message.contains("(new personal best)") || message.contains("Personal best:");
 			return Optional.of(new KillMessage(null, -1, fightDurationMatcher.group(1), personalBest));
 		}
 
@@ -77,8 +76,10 @@ public final class KillMessageParser
 	}
 
 	/**
-	 * Converts "Fight duration: 1:23" or "Fight duration: 0:27.6 (new personal best)"
-	 * into a duration; empty when the message is not a fight duration message.
+	 * Converts "Fight duration: 1:23", "Fight duration: 0:27.6 (new personal best)." or
+	 * "Fight duration: 2:06.40. Personal best: 1:19." into a duration; empty when the
+	 * message is not a fight duration message. Callers pass messages with colour tags
+	 * already removed.
 	 */
 	public static Optional<Duration> parseFightDuration(String message)
 	{
