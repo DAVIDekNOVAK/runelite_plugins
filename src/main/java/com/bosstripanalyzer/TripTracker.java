@@ -86,7 +86,7 @@ public class TripTracker
 	{
 		if (current.isActive())
 		{
-			current.setPrayerPotionsDrunk(current.getPrayerPotionsDrunk() + 1);
+			current.setPotionsDrunk(current.getPotionsDrunk() + 1);
 		}
 	}
 

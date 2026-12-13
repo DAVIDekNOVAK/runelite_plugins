@@ -20,7 +20,7 @@ public class TripStats
 	private int damageTakenOther;
 	private int damageTakenThisKill;
 	private int foodEaten;
-	private int prayerPotionsDrunk;
+	private int potionsDrunk;
 	private Map<String, BossRecord> personalRecords = new HashMap<>();
 	private boolean active;
 }
