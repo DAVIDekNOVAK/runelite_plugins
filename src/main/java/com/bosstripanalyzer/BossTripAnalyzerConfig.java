@@ -10,7 +10,7 @@ public interface BossTripAnalyzerConfig extends Config
 	@ConfigItem(
 		keyName = "showSummaryAfterKill",
 		name = "Summary after kill",
-		description = "Shows the summary of the kill after it has ended, never during the fight"
+		description = "Shows the summary of the kill right after it ends, never while the boss is still alive"
 	)
 	default boolean showSummaryAfterKill()
 	{
@@ -30,7 +30,7 @@ public interface BossTripAnalyzerConfig extends Config
 	@ConfigItem(
 		keyName = "chatMessageOnPersonalRecord",
 		name = "Chat message on personal record",
-		description = "Sends an optional chat message right after a kill that beats your personal best for that boss"
+		description = "Shows a local chat message right after a kill that beats your personal best for that boss"
 	)
 	default boolean chatMessageOnPersonalRecord()
 	{
