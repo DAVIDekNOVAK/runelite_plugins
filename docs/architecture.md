@@ -1,7 +1,8 @@
 # Architecture
 
 Boss Trip Analyzer is a RuneLite plugin that records combat data silently while a
-boss trip is in progress and presents a summary only after the trip has ended. The
+boss trip is in progress and presents a summary only once a kill has ended or the trip
+is over. The
 design is deliberately small: a plugin entry point subscribes to RuneLite events,
 a set of handlers converts those events into plain data in a `TripStats`
 instance, and a Swing panel renders that data when the trip is over. No overlay
@@ -19,8 +20,8 @@ or panel is visible during combat, and no code path sends actions to the server.
                                                                   v
                                                      +----------------------+
                                                      | TripSummaryPanel     |
-                                                     | (shown only after    |
-                                                     |  the trip has ended) |
+                                                     | (shown after a kill  |
+                                                     |  or the trip ends)   |
                                                      +----------------------+
 ```
 
@@ -60,8 +61,9 @@ and is replaced with a fresh instance when a new trip starts.
 ### `TripSummaryPanel`
 
 A `PluginPanel` that renders a finished `TripStats` instance: damage by attack
-type, consumables, durations and personal records. It is opened only after the
-trip has ended and never during combat. An overlay is optional; if one is added
+type, consumables, durations and personal records. It is opened once a kill has
+ended or the trip is over, and is hidden again as soon as the next boss is alive;
+it never opens during combat. An overlay is optional; if one is added
 later it must obey the same post-combat rule and stay hidden while the trip is
 active.
 
@@ -111,7 +113,8 @@ SUMMARY --(panel closed / next trip starts)--> IDLE
 - `IDLE`: no trip in progress, nothing recorded, nothing shown.
 - `ACTIVE`: a trip is in progress; events are recorded silently and no UI is
   displayed.
-- `SUMMARY`: the trip has ended and `TripSummaryPanel` may be shown.
+- `SUMMARY`: a kill just ended or the trip is over and `TripSummaryPanel` may be
+  shown; entering combat with another boss returns to `ACTIVE` and hides it.
 - Returning to `IDLE` discards the transient trip state after the summary has
   been presented.
 

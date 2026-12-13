@@ -19,7 +19,7 @@ it is enabled by hand, so the badge above stays grey until you follow
 - Food eaten and prayer potions consumed per trip.
 - Kill duration and total trip duration.
 - Per-boss personal records: best kill duration and lowest damage taken.
-- A summary panel that is shown only after the trip has ended.
+- A summary panel shown once a kill has ended (and when the trip ends), never while a boss is alive.
 
 Nothing in this list is implemented yet. See [docs/roadmap.md](docs/roadmap.md)
 for the planned order of work.
