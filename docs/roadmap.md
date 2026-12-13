@@ -5,10 +5,10 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 
 ## v0.1 — Skeleton
 
-- [ ] Rename the fork's package from `com.example` to `com.bosstripanalyzer`.
-- [ ] Add `BossTripAnalyzerPlugin` with `@PluginDescriptor` and empty `startUp()` / `shutDown()`.
-- [ ] Add `BossTripAnalyzerConfig` with a config group of `boss-trip-analyzer`.
-- [ ] Update `runelite-plugin.properties` with the plugin display name and main class.
+- [x] Rename the fork's package from `com.example` to `com.bosstripanalyzer`.
+- [x] Add `BossTripAnalyzerPlugin` with `@PluginDescriptor` and empty `startUp()` / `shutDown()`.
+- [x] Add `BossTripAnalyzerConfig` with a config group of `bosstripanalyzer`.
+- [x] Update `runelite-plugin.properties` with the plugin display name and main class.
 
 ## v0.2 — Damage tracking
 
