@@ -10,41 +10,24 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 - [x] Add `BossTripAnalyzerConfig` with a config group of `bosstripanalyzer`.
 - [x] Update `runelite-plugin.properties` with the plugin display name and main class.
 
-## v0.2 — Damage tracking
+## v0.2 — Trip analysis MVP
 
-- [ ] Add a `HitsplatApplied` subscription that reads only hitsplats on the local player.
+- [ ] Parse `Your <boss> kill count is: N` and `Fight duration: ...` game messages in a
+  `KillMessageParser` with no `Client` dependency.
+- [ ] Track the current trip in a `TripTracker`: start on the first hitsplat from a boss,
+  end on a bank or teleport, or reset manually from the config.
+- [ ] Sum damage taken from the local player's hitsplats, per kill and per trip.
+- [ ] Count food and potions from the eat and drink messages, per kill and per trip.
+- [ ] Show the summary in the sidebar panel once a kill ends, plus an optional local
+  chat line per config.
+- [ ] Store the fastest kill per boss through `ConfigManager` and mark a new record in
+  the summary.
+
+## v0.3 — Damage by attack type
+
 - [ ] Classify damage as melee, ranged, magic or other and store the totals in `TripStats`.
-- [ ] Add a unit test for the hitsplat classification helper.
-- [ ] Verify the plugin draws nothing and prints nothing while a trip is active.
-
-## v0.3 — Consumables
-
-- [ ] Track inventory contents with `ItemContainerChanged` while a trip is active.
-- [ ] Count food eaten by diffing food item IDs using gameval constants.
-- [ ] Count prayer potions drunk from dose changes.
-- [ ] Add unit tests for the inventory diff logic.
-
-## v0.4 — Timing and kills
-
-- [ ] Start the trip timer from the first recorded combat event.
-- [ ] Detect boss kills with `ActorDeath` and increment the kill count.
-- [ ] End the trip from `ChatMessage` trip boundary messages and from the player's death.
-- [ ] Measure kill duration and total trip duration with `GameTick` timestamps.
-
-## v0.5 — Summary panel
-
-- [ ] Add `TripSummaryPanel` that renders damage, consumables and durations from `TripStats`.
-- [ ] Keep `TripSummaryPanel` hidden while a boss is alive: it opens once a kill has ended or the trip is over.
-- [ ] Marshal all panel updates to the Swing event dispatch thread.
-- [ ] Add a setting to open the summary automatically, defaulting to on.
-- [ ] Confirm in the development client that no UI appears while a boss is alive.
-
-## v0.6 — Personal records
-
-- [ ] Add per-boss records for best kill duration and lowest damage taken.
-- [ ] Persist records through RuneLite's config or a local file via `Filepath`.
-- [ ] Show the current record next to the latest result in the summary panel.
-- [ ] Add unit tests for record comparison and update rules.
+- [ ] Split the summary into one row per attack type.
+- [ ] Add unit tests for `KillMessageParser` and the damage classification.
 
 ## v1.0 — Plugin Hub submission
 
