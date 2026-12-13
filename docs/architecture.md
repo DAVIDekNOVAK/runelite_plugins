@@ -113,7 +113,9 @@ SUMMARY --(next boss alive)--> ACTIVE
 SUMMARY --(panel closed / trip over)--> IDLE
 ```
 
-- `IDLE`: no trip in progress, nothing recorded, nothing shown.
+- `IDLE`: no trip in progress, nothing recorded, nothing shown. A trip starts with the
+  first hitsplat on the local player, which is the simplest signal that combat began;
+  detecting a boss area would need a per-boss list and is deliberately avoided.
 - `ACTIVE`: a trip is in progress; events are recorded silently and no UI is
   displayed.
 - `SUMMARY`: a kill just ended or the trip is over and `TripSummaryPanel` may be

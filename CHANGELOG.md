@@ -14,6 +14,8 @@ and this project adheres to
   empty summary panel; no functionality yet.
 - `KillMessageParser` recognises the boss kill count and fight duration messages and
   logs them at debug level.
+- `TripTracker` keeps the current trip: it starts with the first damage taken by the
+  player and ends on logout or when the trip is reset from the config.
 - Project documentation: README, architecture, compliance, roadmap, contributing.
 - Repository tooling: continuous integration, issue and pull request templates, and
   agent skills.
