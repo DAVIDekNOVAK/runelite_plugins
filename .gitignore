@@ -1,10 +1,30 @@
-.gradle
-build
+# Gradle
+.gradle/
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IntelliJ IDEA
 .idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Eclipse
 .project
 .settings/
 .classpath
+
+# NetBeans
 nbactions.xml
 nb-configuration.xml
 nbproject/
+
+# Compiled class files
 *.class
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
