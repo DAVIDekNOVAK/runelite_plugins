@@ -18,11 +18,10 @@ The roadmap is a list of small, separately shippable steps; every step must pass
   player, end on logout or a manual reset from the config.
 - [x] Sum damage taken from the local player's hitsplats, per kill and per trip.
 - [x] Count food and potions from the eat and drink messages for the trip; the
-  per-kill split arrives with the summary panel.
-- [ ] Show the summary in the sidebar panel once a kill ends, plus an optional
-  client-side chat line per config.
-- [ ] Keep the summary hidden while a boss is alive, and marshal every panel update to
-  the Swing event dispatch thread.
+  per-kill split is deferred to v0.3.
+- [x] Show the summary in the sidebar panel once a kill ends.
+- [x] Keep the summary hidden while a boss is alive, and marshal every panel update and
+  the panel opening to the Swing event dispatch thread.
 - [ ] Store the fastest kill per boss through `ConfigManager` and mark a new record in
   the summary.
 
