@@ -21,6 +21,8 @@ and this project adheres to
 - Food eaten and potion doses drunk are counted from the eat and drink messages.
 - A sidebar panel shows the trip totals after a kill; it opens after the kill and blanks
   itself while the player is fighting, so no numbers are readable during combat.
+- The fastest kill per boss is stored through the config manager, marked in the panel
+  and optionally announced in chat after the kill when enabled.
 - Project documentation: README, architecture, compliance, roadmap, contributing.
 - Repository tooling: continuous integration, issue and pull request templates, and
   agent skills.

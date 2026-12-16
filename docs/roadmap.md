@@ -22,7 +22,7 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 - [x] Show the summary in the sidebar panel once a kill ends.
 - [x] Keep the summary hidden while a boss is alive, and marshal every panel update and
   the panel opening to the Swing event dispatch thread.
-- [ ] Store the fastest kill per boss through `ConfigManager` and mark a new record in
+- [x] Store the fastest kill per boss through `ConfigManager` and mark a new record in
   the summary.
 
 ## v0.3 — Damage by attack type
