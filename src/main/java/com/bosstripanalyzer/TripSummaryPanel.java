@@ -23,6 +23,7 @@ public class TripSummaryPanel extends PluginPanel
 	private final JLabel damageValue = valueLabel();
 	private final JLabel foodValue = valueLabel();
 	private final JLabel potionsValue = valueLabel();
+	private final JLabel bestValue = valueLabel();
 
 	public TripSummaryPanel()
 	{
@@ -37,6 +38,7 @@ public class TripSummaryPanel extends PluginPanel
 		add(row("Damage taken (trip)", damageValue));
 		add(row("Food eaten", foodValue));
 		add(row("Potion doses", potionsValue));
+		add(row("Personal best", bestValue));
 
 		fighting();
 	}
@@ -58,6 +60,16 @@ public class TripSummaryPanel extends PluginPanel
 	}
 
 	/**
+	 * Shows the stored record for the boss and marks it when it was just beaten.
+	 */
+	public void showPersonalBest(final String bossName, final long durationMs)
+	{
+		showing = true;
+		SwingUtilities.invokeLater(() ->
+			bestValue.setText(bossName + " " + PersonalRecordStore.format(durationMs) + " (new record)"));
+	}
+
+	/**
 	 * Blanks the numbers while a fight is in progress.
 	 */
 	public void fighting()
@@ -74,6 +86,7 @@ public class TripSummaryPanel extends PluginPanel
 			damageValue.setText(EMPTY);
 			foodValue.setText(EMPTY);
 			potionsValue.setText(EMPTY);
+			bestValue.setText(EMPTY);
 		});
 	}
 

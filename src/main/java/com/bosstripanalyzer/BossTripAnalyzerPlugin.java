@@ -16,9 +16,13 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
 import java.awt.Color;
+import java.time.Duration;
+import java.util.Optional;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import javax.swing.SwingUtilities;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -48,6 +52,12 @@ public class BossTripAnalyzerPlugin extends Plugin
 	@Inject
 	private ClientToolbar clientToolbar;
 
+	@Inject
+	private ChatMessageManager chatMessageManager;
+
+	private PersonalRecordStore recordStore;
+	private String lastBossName;
+
 	private final TripTracker tripTracker = new TripTracker();
 
 	private TripSummaryPanel panel;
@@ -56,6 +66,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
+		recordStore = new PersonalRecordStore(configManager);
 		panel = new TripSummaryPanel();
 		navButton = NavigationButton.builder()
 			.tooltip("Boss Trip Analyzer")
@@ -177,8 +188,14 @@ public class BossTripAnalyzerPlugin extends Plugin
 		{
 			if (killMessage.getKillCount() >= 0)
 			{
+				lastBossName = killMessage.getBossName();
 				tripTracker.recordKill();
 				showSummary();
+			}
+
+			if (killMessage.getDuration() != null)
+			{
+				recordFightDuration(killMessage.getDuration());
 			}
 
 			log.debug("Kill message: boss={} kills={} duration={} pb={}",
@@ -230,6 +247,42 @@ public class BossTripAnalyzerPlugin extends Plugin
 	{
 		Player local = client.getLocalPlayer();
 		return local != null && local.getInteracting() instanceof NPC;
+	}
+
+	/**
+	 * Stores the kill duration when it beats the boss record and marks it in the
+	 * summary. Called only from a kill message, which arrives after the fight.
+	 */
+	private void recordFightDuration(String token)
+	{
+		Optional<Duration> duration = KillMessageParser.toDuration(token);
+		if (!duration.isPresent() || lastBossName == null)
+		{
+			return;
+		}
+
+		long millis = duration.get().toMillis();
+		if (recordStore == null || !recordStore.submit(lastBossName, millis))
+		{
+			return;
+		}
+
+		tripTracker.getCurrent().getPersonalRecords()
+			.put(lastBossName, new BossRecord(lastBossName, millis, tripTracker.getCurrent().getDamageTakenThisKill()));
+
+		if (panel != null)
+		{
+			panel.showPersonalBest(lastBossName, millis);
+		}
+
+		if (config.chatMessageOnPersonalRecord())
+		{
+			chatMessageManager.queue(QueuedMessage.builder()
+				.type(ChatMessageType.CONSOLE)
+				.runeLiteFormattedMessage("Boss Trip Analyzer: new personal best on " + lastBossName
+					+ " in " + PersonalRecordStore.format(millis))
+				.build());
+		}
 	}
 
 	private void showSummary()
