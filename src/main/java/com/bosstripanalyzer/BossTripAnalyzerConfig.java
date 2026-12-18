@@ -30,7 +30,7 @@ public interface BossTripAnalyzerConfig extends Config
 	@ConfigItem(
 		keyName = "chatMessageOnPersonalRecord",
 		name = "Chat message on personal record",
-		description = "Shows a local chat message right after a kill that beats your personal best for that boss"
+		description = "Shows a local chat message right after a kill that beats your personal best for that boss (needs Summary after kill on)"
 	)
 	default boolean chatMessageOnPersonalRecord()
 	{

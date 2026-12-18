@@ -59,6 +59,9 @@ public class BossTripAnalyzerPlugin extends Plugin
 	private String lastBossName;
 	private int lastKillDamage;
 	private long pendingDurationMs;
+	private int tickCount;
+	private int lastBossTick = -100;
+	private int pendingDurationTick = -100;
 
 	private final TripTracker tripTracker = new TripTracker();
 
@@ -196,15 +199,20 @@ public class BossTripAnalyzerPlugin extends Plugin
 				int killDamage = tripTracker.getCurrent().getDamageTakenThisKill();
 				lastBossName = bossName;
 				lastKillDamage = killDamage;
+				lastBossTick = tickCount;
 				tripTracker.recordKill();
 				showSummary();
 
-				if (pendingDurationMs > 0)
+				if (pendingDurationMs > 0 && tickCount - pendingDurationTick <= 2)
 				{
 					long durationMs = pendingDurationMs;
 					pendingDurationMs = 0;
 					lastBossName = null;
 					submitRecord(bossName, durationMs, killDamage);
+				}
+				else
+				{
+					pendingDurationMs = 0;
 				}
 			}
 
@@ -225,10 +233,8 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// TODO: Record timings and detect idle periods.
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
-		if (panel != null)
-		{
-			panel.fighting();
-		}
+		tickCount++;
+		hideSummaryDuringCombat();
 	}
 
 	@Subscribe
@@ -277,9 +283,11 @@ public class BossTripAnalyzerPlugin extends Plugin
 		}
 
 		long millis = duration.get().toMillis();
-		if (lastBossName == null)
+		if (lastBossName == null || tickCount - lastBossTick > 2)
 		{
+			lastBossName = null;
 			pendingDurationMs = millis;
+			pendingDurationTick = tickCount;
 			return;
 		}
 
