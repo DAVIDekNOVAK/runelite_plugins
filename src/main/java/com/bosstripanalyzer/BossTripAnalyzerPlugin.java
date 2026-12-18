@@ -16,9 +16,13 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.ItemContainerChanged;
 import java.awt.Color;
+import java.time.Duration;
+import java.util.Optional;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import javax.swing.SwingUtilities;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -48,6 +52,17 @@ public class BossTripAnalyzerPlugin extends Plugin
 	@Inject
 	private ClientToolbar clientToolbar;
 
+	@Inject
+	private ChatMessageManager chatMessageManager;
+
+	private PersonalRecordStore recordStore;
+	private String lastBossName;
+	private int lastKillDamage;
+	private long pendingDurationMs;
+	private int tickCount;
+	private int lastBossTick = -100;
+	private int pendingDurationTick = -100;
+
 	private final TripTracker tripTracker = new TripTracker();
 
 	private TripSummaryPanel panel;
@@ -56,6 +71,7 @@ public class BossTripAnalyzerPlugin extends Plugin
 	@Override
 	protected void startUp() throws Exception
 	{
+		recordStore = new PersonalRecordStore(configManager);
 		panel = new TripSummaryPanel();
 		navButton = NavigationButton.builder()
 			.tooltip("Boss Trip Analyzer")
@@ -124,6 +140,8 @@ public class BossTripAnalyzerPlugin extends Plugin
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
 			tripTracker.end(System.currentTimeMillis());
+			lastBossName = null;
+			pendingDurationMs = 0;
 		}
 	}
 
@@ -177,8 +195,30 @@ public class BossTripAnalyzerPlugin extends Plugin
 		{
 			if (killMessage.getKillCount() >= 0)
 			{
+				String bossName = killMessage.getBossName();
+				int killDamage = tripTracker.getCurrent().getDamageTakenThisKill();
+				lastBossName = bossName;
+				lastKillDamage = killDamage;
+				lastBossTick = tickCount;
 				tripTracker.recordKill();
 				showSummary();
+
+				if (pendingDurationMs > 0 && tickCount - pendingDurationTick <= 2)
+				{
+					long durationMs = pendingDurationMs;
+					pendingDurationMs = 0;
+					lastBossName = null;
+					submitRecord(bossName, durationMs, killDamage);
+				}
+				else
+				{
+					pendingDurationMs = 0;
+				}
+			}
+
+			if (killMessage.getDuration() != null)
+			{
+				recordFightDuration(killMessage.getDuration());
 			}
 
 			log.debug("Kill message: boss={} kills={} duration={} pb={}",
@@ -193,10 +233,8 @@ public class BossTripAnalyzerPlugin extends Plugin
 		// TODO: Record timings and detect idle periods.
 		// During combat this handler only records silently; anything shown is
 		// displayed after the kill/trip per docs/compliance.md.
-		if (panel != null)
-		{
-			panel.fighting();
-		}
+		tickCount++;
+		hideSummaryDuringCombat();
 	}
 
 	@Subscribe
@@ -230,6 +268,66 @@ public class BossTripAnalyzerPlugin extends Plugin
 	{
 		Player local = client.getLocalPlayer();
 		return local != null && local.getInteracting() instanceof NPC;
+	}
+
+	/**
+	 * Handles the fight duration message. Some bosses send it before the kill count
+	 * message, so without a boss name it is buffered until the kill count arrives.
+	 */
+	private void recordFightDuration(String token)
+	{
+		Optional<Duration> duration = KillMessageParser.toDuration(token);
+		if (!duration.isPresent())
+		{
+			return;
+		}
+
+		long millis = duration.get().toMillis();
+		if (lastBossName == null || tickCount - lastBossTick > 2)
+		{
+			lastBossName = null;
+			pendingDurationMs = millis;
+			pendingDurationTick = tickCount;
+			return;
+		}
+
+		String bossName = lastBossName;
+		lastBossName = null;
+		submitRecord(bossName, millis, lastKillDamage);
+	}
+
+	/**
+	 * Stores the kill duration when it beats the boss record and marks it in the
+	 * summary. Called only from a kill message, which arrives after the fight.
+	 */
+	private void submitRecord(String bossName, long durationMs, int damageTaken)
+	{
+		if (recordStore == null || !recordStore.submit(bossName, durationMs))
+		{
+			return;
+		}
+
+		tripTracker.getCurrent().getPersonalRecords()
+			.put(bossName, new BossRecord(bossName, durationMs, damageTaken));
+
+		if (!config.showSummaryAfterKill() || isFighting())
+		{
+			return;
+		}
+
+		if (panel != null)
+		{
+			panel.showPersonalBest(bossName, durationMs);
+		}
+
+		if (config.chatMessageOnPersonalRecord())
+		{
+			chatMessageManager.queue(QueuedMessage.builder()
+				.type(ChatMessageType.CONSOLE)
+				.runeLiteFormattedMessage("Boss Trip Analyzer: new personal best on " + bossName
+					+ " in " + PersonalRecordStore.format(durationMs))
+				.build());
+		}
 	}
 
 	private void showSummary()

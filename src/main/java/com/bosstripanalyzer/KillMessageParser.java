@@ -94,8 +94,24 @@ public final class KillMessageParser
 			return Optional.empty();
 		}
 
-		String token = matcher.group(1);
+		return toDuration(matcher.group(1));
+	}
+
+	/**
+	 * Converts a bare {@code m:ss} or {@code m:ss.s} token into a duration.
+	 */
+	public static Optional<Duration> toDuration(String token)
+	{
+		if (token == null)
+		{
+			return Optional.empty();
+		}
+
 		int colon = token.indexOf(':');
+		if (colon <= 0)
+		{
+			return Optional.empty();
+		}
 		long minutes;
 		double seconds;
 		try
