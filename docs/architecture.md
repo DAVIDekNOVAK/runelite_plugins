@@ -46,11 +46,10 @@ never renamed without a migration.
 
 ### Event recording handlers
 
-Small, single-purpose handlers that translate RuneLite events into `TripStats`
-updates: hitsplat classification, kill and death detection, chat message
-filtering, tick-based timing, and inventory diffing for consumables. They run on
-the client thread, do no I/O and produce no visual output. Their only job is to
-keep the data model current while the trip is active.
+The `@Subscribe` methods live in `BossTripAnalyzerPlugin`. They translate RuneLite
+events into `TripStats` updates through `TripTracker`, the kill message parser and
+the consumable counter. They run on the client thread, do no I/O and produce no
+visual output except the summary panel that opens after a kill message.
 
 ### `TripStats`
 
@@ -58,6 +57,25 @@ The in-memory data model for one trip. It is a plain Java object (Lombok data
 class) with no RuneLite dependencies beyond the values it stores, which keeps it
 easy to unit test. It tracks the fields listed under [Data model](#data-model)
 and is replaced with a fresh instance when a new trip starts.
+
+### `TripTracker`
+
+Owns the current `TripStats`. It starts a trip on the first hitsplat on the local
+player, sums damage taken per kill and per trip, counts consumables and kills, and
+ends the trip on logout or a config reset. Personal records survive a reset.
+
+### `KillMessageParser` and `ConsumableCounter`
+
+Pure stateless helpers with no client dependency, unit tested in `src/test`. The
+parser recognises the kill count and fight duration messages; the counter recognises
+the eat and drink messages. Callers strip colour tags first.
+
+### `PersonalRecordStore`
+
+Stores the fastest kill duration per boss through `ConfigManager` under a key derived
+from the boss name. A kill is announced in the panel and, if
+`chatMessageOnPersonalRecord` is on, in local chat only after the fight and only when
+the summary is allowed to appear.
 
 ### `TripSummaryPanel`
 
@@ -83,7 +101,8 @@ active.
 | `damageTakenMelee` | `int` | Damage taken from melee attacks. |
 | `damageTakenRanged` | `int` | Damage taken from ranged attacks. |
 | `damageTakenMagic` | `int` | Damage taken from magic attacks. |
-| `damageTakenOther` | `int` | Damage taken that could not be classified. |
+| `damageTakenOther` | `int` | Damage taken that could not be classified; currently all damage taken. |
+| `damageTakenThisKill` | `int` | Damage taken since the last counted kill. |
 | `foodEaten` | `int` | Food items consumed during the trip. |
 | `potionsDrunk` | `int` | Potion doses consumed during the trip, prayer potions included. |
 | `personalRecords` | `Map<String, BossRecord>` | Per-boss best duration and lowest damage taken. |
@@ -96,11 +115,13 @@ lowest damage taken for that boss.
 
 | Event | What is read | Notes |
 | --- | --- | --- |
-| `HitsplatApplied` | Hitsplat amount on the local player and its `HitsplatType`, mapped to melee, ranged, magic or other. | Recorded silently; nothing is drawn. |
-| `ActorDeath` | Death of the local player (trip ends) and of the boss NPC (kill counted, kill timer stopped). | Used only as a trip-end and kill heuristic. |
-| `ChatMessage` | Loot and trip boundary messages, plus the local player's own death message. | Filtered by message type; nothing is displayed. |
-| `GameTick` | Tick timestamps for durations and idle detection. | Only the tick number is read; no scene scanning. |
-| `ItemContainerChanged` | Inventory changes used to count food eaten and prayer potions drunk. | Diffed between events; no I/O. |
+| `HitsplatApplied` | The amount of every hitsplat on the local player, skipping heal splats. | Added to the trip and kill totals; blanks the summary panel. Nothing is drawn. |
+| `ChatMessage` | Game messages only, with colour tags removed: the kill count message, the fight duration message and the eat and drink messages, all classified by `KillMessageParser` or `ConsumableCounter`. | Kill messages update the kill count, the summary panel and the personal record; nothing is shown while a boss is alive. |
+| `GameTick` | Only a tick counter, used to expire kill messages that arrive out of order and to blank the panel while the player is interacting with an NPC. | No scene scanning. |
+| `GameStateChanged` | `LOGIN_SCREEN` ends the trip. | Silent bookkeeping. |
+| `ConfigChanged` | The `resetTrip` toggle resets the trip and switches itself back off. | Silent bookkeeping. |
+| `ActorDeath` | Reserved for a later version. | Subscribed but the handler is empty. |
+| `ItemContainerChanged` | Reserved for a later version. | Subscribed but the handler is empty. |
 
 Every handler records silently. No event handler opens a panel, draws an overlay or
 plays a sound, and the only chat write the plugin will ever do is the optional local
@@ -109,21 +130,24 @@ message after a kill that the config enables.
 ## State machine
 
 ```text
-IDLE --(trip starts / first combat)--> ACTIVE
-ACTIVE --(boss kill ends, or player death)--> SUMMARY
-SUMMARY --(next boss alive)--> ACTIVE
-SUMMARY --(panel closed / trip over)--> IDLE
+IDLE --(first hitsplat on the local player)--> ACTIVE
+ACTIVE --(kill count message)--> SUMMARY
+SUMMARY --(next boss alive or next damage taken)--> ACTIVE
+ACTIVE --(logout)--> IDLE
+SUMMARY --(trip reset)--> IDLE
 ```
 
 - `IDLE`: no trip in progress, nothing recorded, nothing shown. A trip starts with the
   first hitsplat on the local player, which is the simplest signal that combat began;
   detecting a boss area would need a per-boss list and is deliberately avoided.
-- `ACTIVE`: a trip is in progress; events are recorded silently and no UI is
-  displayed.
-- `SUMMARY`: a kill just ended or the trip is over and `TripSummaryPanel` may be
-  shown; entering combat with another boss returns to `ACTIVE` and hides it.
-- Returning to `IDLE` discards the transient trip state after the summary has
-  been presented.
+- `ACTIVE`: a trip is in progress; events are recorded silently and the summary panel
+  is blanked. The panel is blanked on any damage splat and on any game tick where the
+  local player is interacting with an NPC, so it stays blank while a boss is alive.
+- `SUMMARY`: a kill message ended a kill; the summary panel is filled with the trip
+  totals and opened, and a beaten personal record is marked. Entering a new fight
+  returns to `ACTIVE` and blanks the panel.
+- Logging out ends the trip and returns to `IDLE`; the `resetTrip` config toggle does
+  the same without logging out.
 
 ## Threading and performance
 
@@ -142,11 +166,15 @@ All classes live in the `com.bosstripanalyzer` package under
 
 | Class | Responsibility |
 | --- | --- |
-| `BossTripAnalyzerPlugin` | Plugin entry point and event subscriptions. |
-| `BossTripAnalyzerConfig` | Configuration interface. |
+| `BossTripAnalyzerPlugin` | Plugin entry point, event subscriptions and wiring. |
+| `BossTripAnalyzerConfig` | Configuration interface (group `bosstripanalyzer`). |
 | `TripStats` | Trip data model. |
-| `TripSummaryPanel` | Post-trip Swing summary. |
-| Event subscriptions | Silent recording of hitsplats, deaths, chat, ticks and items; they live in `BossTripAnalyzerPlugin` until they grow. |
+| `TripTracker` | Owns the current trip and its damage, kill and consumable totals. |
+| `KillMessageParser` | Pure parser for the kill count and fight duration messages. |
+| `ConsumableCounter` | Pure classifier for the eat and drink messages. |
+| `BossRecord` | Per-boss record value (boss, best duration, lowest damage taken). |
+| `PersonalRecordStore` | Reads and writes the fastest kill per boss through `ConfigManager`. |
+| `TripSummaryPanel` | Sidebar panel showing the last finished kill and a new record. |
 
 A manual development launcher, `BossTripAnalyzerPluginTest`, lives under
 `src/test/java/com/bosstripanalyzer/` and is used only by `./gradlew run`; it is
