@@ -1,13 +1,11 @@
 # Architecture
 
 Boss Trip Analyzer is a RuneLite plugin that records combat data silently while a
-boss trip is in progress and presents a summary only once a kill has ended or the trip
-is over. The
-design is deliberately small: a plugin entry point subscribes to RuneLite events,
-a set of handlers converts those events into plain data in a `TripStats`
-instance, and a `PluginPanel` renders that data once a kill has ended or the trip is
-over. No overlay
-or panel is visible during combat, and no code path sends actions to the server.
+boss trip is in progress and presents a summary only once a kill message has ended a
+kill. The design is deliberately small: a plugin entry point subscribes to RuneLite
+events, a set of handlers converts those events into plain data in a `TripStats`
+instance, and a `PluginPanel` renders that data after the kill. The panel is blanked
+again as soon as combat resumes, and no code path sends actions to the server.
 
 ```text
 +----------------------+      +----------------------+      +------------+
@@ -16,13 +14,13 @@ or panel is visible during combat, and no code path sends actions to the server.
 | chat, ticks, items)  |      |  in memory only)     |      |  model)    |
 +----------------------+      +----------------------+      +------------+
                                                                   |
-                                     trip ends (kill / death /   |
-                                     trip boundary detected)      |
+                                     kill message (kill count or  |
+                                     fight duration) arrives      |
                                                                   v
                                                      +----------------------+
                                                      | TripSummaryPanel     |
-                                                     | (shown after a kill  |
-                                                     |  or the trip ends)   |
+                                                     | (filled and opened   |
+                                                     |  on a kill message)  |
                                                      +----------------------+
 ```
 
@@ -80,13 +78,14 @@ the summary is allowed to appear.
 ### `TripSummaryPanel`
 
 A `PluginPanel` that renders the trip totals of a finished kill: kills, damage
-taken and consumables consumed. It is registered as a sidebar navigation button in
-`startUp()` and removed in `shutDown()`. It is opened once a kill has
-ended or the trip is over, and blanks its numbers on the first tick where the player
-is interacting with an NPC and on any damage splat, so nothing stays readable during
-combat. An overlay is optional; if one is added
-later it must obey the same post-combat rule and stay hidden while the trip is
-active.
+taken, consumables consumed and the personal best for that boss when it was beaten.
+It is registered as a sidebar navigation button in `startUp()` and removed in
+`shutDown()`. A kill message fills and opens it; it is blanked on any damage splat on
+the local player and on any game tick where the local player is interacting with an
+NPC. Those are the two fight signals the plugin has, so in the normal fight nothing
+is readable; while the player is neither interacting nor being hit, the previous kill
+can stay visible. An overlay is optional; if one is added later it must obey the same
+post-combat rule.
 
 ## Data model
 
@@ -123,10 +122,10 @@ lowest damage taken for that boss.
 | `ActorDeath` | Reserved for a later version. | Subscribed but the handler is empty. |
 | `ItemContainerChanged` | Reserved for a later version. | Subscribed but the handler is empty. |
 
-Every handler records silently. The only UI touch is the summary panel that a kill
-message opens and fills; no handler draws an overlay or plays a sound, and the only
-chat write the plugin ever does is the optional local message after a kill that the
-config enables.
+Every handler records silently. The only UI touches are the summary panel that a kill
+message fills and opens and the blanking of that panel on hitsplats and ticks; no
+handler draws an overlay or plays a sound, and the only chat write the plugin ever
+does is the optional local message after a kill that the config enables.
 
 ## State machine
 
