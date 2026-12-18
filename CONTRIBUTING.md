@@ -129,6 +129,17 @@ Logging in to the development client requires the Jagex Accounts setup described
 in the RuneLite wiki:
 <https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts>.
 
+## Unit tests
+
+- Write the test first. Add a failing unit test for the new behaviour, then change
+  the code until the test passes.
+- Never bend a test to fit the code. Do not weaken, delete or rewrite an assertion
+  so a failing test goes green. If the test itself was wrong, say why in the pull
+  request and change it on purpose, in its own commit.
+- Test the pure helpers: `KillMessageParser`, `ConsumableCounter`, `TripTracker`
+  and `PersonalRecordStore`. Code that needs the client is verified in game, not
+  with unit tests.
+
 ## Testing in game
 
 A clean JVM start is not a passing test. The development client starting without

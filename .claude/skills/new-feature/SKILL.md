@@ -32,8 +32,10 @@ description: Implement the next unchecked roadmap item as a compliant, reviewabl
    ```
 
 5. Plan the feature as 2-6 small, independently committable steps and write them down
-   before coding. Implement one step at a time and run the `commit-push` skill after
-   each one.
+   before coding. When a step has pure logic (`KillMessageParser`, `ConsumableCounter`,
+   `TripTracker`, `PersonalRecordStore`), write the failing unit test first, then
+   change the code until it passes; never rewrite the test to fit the code. Implement
+   one step at a time and run the `commit-push` skill after each one.
 
 6. Keep the plugin silent during combat: data capture only. No overlay, no panel, no
    sound, no chat write, no `client.addChatMessage`. A summary may render only after

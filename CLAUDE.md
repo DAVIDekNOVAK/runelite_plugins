@@ -43,6 +43,9 @@ JDK on this machine: never claim a build or a test passed, ask the user to run i
 - If a command is rejected by the permission layer, stop and ask the user. Never
   bypass it with an absolute path, an alias or another tool.
 - Do not add external dependencies without asking the user first.
+- Unit tests: write the test first, then change the code until it passes. Never
+  weaken, delete or rewrite a test so code fits it; fix the code, or say why the
+  test was wrong.
 
 ## Skills
 
