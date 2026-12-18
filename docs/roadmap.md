@@ -29,7 +29,8 @@ The roadmap is a list of small, separately shippable steps; every step must pass
 
 - [ ] Classify damage as melee, ranged, magic or other and store the totals in `TripStats`.
 - [ ] Split the summary into one row per attack type.
-- [ ] Add unit tests for `KillMessageParser` and the damage classification.
+- [x] Add unit tests for `KillMessageParser`, `ConsumableCounter`, `TripTracker` and
+  `PersonalRecordStore` key and duration formatting.
 
 ## v1.0 — Plugin Hub submission
 
