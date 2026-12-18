@@ -57,6 +57,8 @@ public class BossTripAnalyzerPlugin extends Plugin
 
 	private PersonalRecordStore recordStore;
 	private String lastBossName;
+	private int lastKillDamage;
+	private long pendingDurationMs;
 
 	private final TripTracker tripTracker = new TripTracker();
 
@@ -135,6 +137,8 @@ public class BossTripAnalyzerPlugin extends Plugin
 		if (event.getGameState() == GameState.LOGIN_SCREEN)
 		{
 			tripTracker.end(System.currentTimeMillis());
+			lastBossName = null;
+			pendingDurationMs = 0;
 		}
 	}
 
@@ -188,9 +192,20 @@ public class BossTripAnalyzerPlugin extends Plugin
 		{
 			if (killMessage.getKillCount() >= 0)
 			{
-				lastBossName = killMessage.getBossName();
+				String bossName = killMessage.getBossName();
+				int killDamage = tripTracker.getCurrent().getDamageTakenThisKill();
+				lastBossName = bossName;
+				lastKillDamage = killDamage;
 				tripTracker.recordKill();
 				showSummary();
+
+				if (pendingDurationMs > 0)
+				{
+					long durationMs = pendingDurationMs;
+					pendingDurationMs = 0;
+					lastBossName = null;
+					submitRecord(bossName, durationMs, killDamage);
+				}
 			}
 
 			if (killMessage.getDuration() != null)
@@ -250,37 +265,59 @@ public class BossTripAnalyzerPlugin extends Plugin
 	}
 
 	/**
-	 * Stores the kill duration when it beats the boss record and marks it in the
-	 * summary. Called only from a kill message, which arrives after the fight.
+	 * Handles the fight duration message. Some bosses send it before the kill count
+	 * message, so without a boss name it is buffered until the kill count arrives.
 	 */
 	private void recordFightDuration(String token)
 	{
 		Optional<Duration> duration = KillMessageParser.toDuration(token);
-		if (!duration.isPresent() || lastBossName == null)
+		if (!duration.isPresent())
 		{
 			return;
 		}
 
 		long millis = duration.get().toMillis();
-		if (recordStore == null || !recordStore.submit(lastBossName, millis))
+		if (lastBossName == null)
+		{
+			pendingDurationMs = millis;
+			return;
+		}
+
+		String bossName = lastBossName;
+		lastBossName = null;
+		submitRecord(bossName, millis, lastKillDamage);
+	}
+
+	/**
+	 * Stores the kill duration when it beats the boss record and marks it in the
+	 * summary. Called only from a kill message, which arrives after the fight.
+	 */
+	private void submitRecord(String bossName, long durationMs, int damageTaken)
+	{
+		if (recordStore == null || !recordStore.submit(bossName, durationMs))
 		{
 			return;
 		}
 
 		tripTracker.getCurrent().getPersonalRecords()
-			.put(lastBossName, new BossRecord(lastBossName, millis, tripTracker.getCurrent().getDamageTakenThisKill()));
+			.put(bossName, new BossRecord(bossName, durationMs, damageTaken));
+
+		if (!config.showSummaryAfterKill() || isFighting())
+		{
+			return;
+		}
 
 		if (panel != null)
 		{
-			panel.showPersonalBest(lastBossName, millis);
+			panel.showPersonalBest(bossName, durationMs);
 		}
 
 		if (config.chatMessageOnPersonalRecord())
 		{
 			chatMessageManager.queue(QueuedMessage.builder()
 				.type(ChatMessageType.CONSOLE)
-				.runeLiteFormattedMessage("Boss Trip Analyzer: new personal best on " + lastBossName
-					+ " in " + PersonalRecordStore.format(millis))
+				.runeLiteFormattedMessage("Boss Trip Analyzer: new personal best on " + bossName
+					+ " in " + PersonalRecordStore.format(durationMs))
 				.build());
 		}
 	}
