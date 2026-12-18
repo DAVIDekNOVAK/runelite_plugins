@@ -30,6 +30,13 @@ dependencies {
 group = 'com.bosstripanalyzer'
 version = '0.2.0-SNAPSHOT'
 
+test {
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat = 'full'
+	}
+}
+
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
 	options.release.set(11)
