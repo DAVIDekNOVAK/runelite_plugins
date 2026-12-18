@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- Unit tests for the pure helpers: kill message parser, consumable classifier, trip
+  tracker and personal record keys and formatting.
 - Plugin skeleton in `com.bosstripanalyzer` with the plugin, config, trip model and an
   empty summary panel; no functionality yet.
 - `KillMessageParser` recognises the boss kill count and fight duration messages and

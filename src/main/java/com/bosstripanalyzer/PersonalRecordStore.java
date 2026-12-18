@@ -74,7 +74,7 @@ public class PersonalRecordStore
 	 */
 	static String key(String bossName)
 	{
-		return KEY_PREFIX + bossName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
+		return KEY_PREFIX + bossName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
 	}
 
 	/**
