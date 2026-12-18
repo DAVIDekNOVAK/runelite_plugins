@@ -116,16 +116,17 @@ lowest damage taken for that boss.
 | Event | What is read | Notes |
 | --- | --- | --- |
 | `HitsplatApplied` | The amount of every hitsplat on the local player, skipping heal splats. | Added to the trip and kill totals; blanks the summary panel. Nothing is drawn. |
-| `ChatMessage` | Game messages only, with colour tags removed: the kill count message, the fight duration message and the eat and drink messages, all classified by `KillMessageParser` or `ConsumableCounter`. | Kill messages update the kill count, the summary panel and the personal record; nothing is shown while a boss is alive. |
+| `ChatMessage` | Game messages only, with colour tags removed: the kill count message, the fight duration message and the eat and drink messages, all classified by `KillMessageParser` or `ConsumableCounter`. | Kill messages update the kill count, the summary panel and the personal record, and only after a kill message does the panel show data. |
 | `GameTick` | Only a tick counter, used to expire kill messages that arrive out of order and to blank the panel while the player is interacting with an NPC. | No scene scanning. |
 | `GameStateChanged` | `LOGIN_SCREEN` ends the trip. | Silent bookkeeping. |
 | `ConfigChanged` | The `resetTrip` toggle resets the trip and switches itself back off. | Silent bookkeeping. |
 | `ActorDeath` | Reserved for a later version. | Subscribed but the handler is empty. |
 | `ItemContainerChanged` | Reserved for a later version. | Subscribed but the handler is empty. |
 
-Every handler records silently. No event handler opens a panel, draws an overlay or
-plays a sound, and the only chat write the plugin will ever do is the optional local
-message after a kill that the config enables.
+Every handler records silently. The only UI touch is the summary panel that a kill
+message opens and fills; no handler draws an overlay or plays a sound, and the only
+chat write the plugin ever does is the optional local message after a kill that the
+config enables.
 
 ## State machine
 
@@ -141,8 +142,10 @@ SUMMARY --(trip reset)--> IDLE
   first hitsplat on the local player, which is the simplest signal that combat began;
   detecting a boss area would need a per-boss list and is deliberately avoided.
 - `ACTIVE`: a trip is in progress; events are recorded silently and the summary panel
-  is blanked. The panel is blanked on any damage splat and on any game tick where the
-  local player is interacting with an NPC, so it stays blank while a boss is alive.
+  is blanked. It is blanked on any damage splat and on any game tick where the local
+  player is interacting with an NPC. That covers the normal fight; while the player
+  is not interacting and takes no damage the previous kill stays readable, which is
+  why the summary opens only on a kill message and never fills itself in combat.
 - `SUMMARY`: a kill message ended a kill; the summary panel is filled with the trip
   totals and opened, and a beaten personal record is marked. Entering a new fight
   returns to `ACTIVE` and blanks the panel.
